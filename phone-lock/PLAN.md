@@ -31,7 +31,7 @@ Swift / SwiftUI, Apple FamilyControls + ManagedSettings + DeviceActivity (Screen
 4. After that it runs by itself. Only rule changes or fixes need a session.
 
 ## Interview (one at a time)
-1. Apple Developer account + Xcode on the Mac: OK? ← asked 2026-11-29
+1. Apple Developer account + Xcode on the Mac: OK? → 2026-11-29: not yet; free 1-week trial first (see DECISIONS)
 2. Which apps get blocked?
 3. Pass length, passes per day, cooldown (weekday vs weekend).
 4. Anything always allowed? (Camera, Messages, Maps, Daily Virals?)
