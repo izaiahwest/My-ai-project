@@ -11,7 +11,7 @@ Exact menu names may differ; match the intent.
 
 ## 2. Keyholder locks it down. ~5 min, keyholder holds the phone
 Settings › Screen Time:
-- **Use Screen Time Passcode**: the keyholder types it. Izaiah never sees it.
+- **Use Screen Time Passcode**: the keyholder (his girlfriend) types it. Izaiah never sees it. When iOS asks for an Apple ID for passcode recovery, she enters **hers** or skips it, never his (his would let him reset it). Not a birthday or anything he could guess, and not written anywhere he can find.
 - Content & Privacy Restrictions › iTunes & App Store Purchases › **Deleting Apps: Don't Allow** (so ScreenZen and TikTok can't be deleted and reinstalled).
 - Content & Privacy › App Store, Media, Web & Games › Web Content › Limit Adult Websites › **Never Allow: tiktok.com, instagram.com, youtube.com** (no scrolling in Safari).
 - Check that removing ScreenZen's Screen Time access now asks for the passcode. If it doesn't, tell Claude.

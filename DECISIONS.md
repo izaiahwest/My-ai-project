@@ -48,3 +48,4 @@ Newest at the bottom. Format: date: decision (why).
 - 2026-11-29: He chose to **build a custom phone-lock app** (Brick-level blocking + auto-expiring passes + caps + keyholder). Plan in `phone-lock/PLAN.md`. Built on his Mac (Xcode); needs Apple Developer account.
 - 2026-11-29: **No $99 Apple Developer account yet** (he wants proof it works first). Custom app on hold. Free trial first: ScreenZen-style per-open limits and/or our Shortcuts pass system + keyholder Screen Time passcode, for 1 week. Revisit the custom app only if he finds ways around the free setup.
 - 2026-11-29: Chosen free setup: **ScreenZen + keyholder Screen Time passcode** (steps in `skills/phone-lock-setup.md`). Review after 1 week.
+- 2026-11-29: Keyholder: **his girlfriend**. Screen Time passcode recovery must use her Apple ID or be skipped, not his (otherwise he can reset it himself).
