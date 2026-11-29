@@ -45,3 +45,4 @@ Newest at the bottom. Format: date: decision (why).
 ## 2026-11-29: Phone boundaries (anti-doom-scroll)
 - He posts **manually in the TikTok app** (has to link the right Shop products per video; also heard scheduling hurts reach, which we haven't verified). So TikTok can't be blocked full-time and posting can't move to Metricool/laptop scheduling for now. Part 6 Metricool plan is on hold for TikTok.
 - Direction: TikTok/IG/YouTube/Safari blocked by default; short **posting passes** unlocked by tapping an NFC sticker at his filming/posting spot, auto-expiring, capped per day. Built with iOS Shortcuts first; a custom Screen Time API app only if Shortcuts isn't strict enough.
+- 2026-11-29: He chose to **build a custom phone-lock app** (Brick-level blocking + auto-expiring passes + caps + keyholder). Plan in `phone-lock/PLAN.md`. Built on his Mac (Xcode); needs Apple Developer account.
