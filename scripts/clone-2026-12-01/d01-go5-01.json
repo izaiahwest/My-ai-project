@@ -1,0 +1,70 @@
+{
+ "added": "2026-12-01",
+ "caption": "Would your JBL survive this? #JBL #soundasmr #durabilitytest",
+ "filmed": false,
+ "format": "Shoot Day",
+ "isNew": true,
+ "kind": "word-for-word",
+ "notes": [
+  "Original: https://www.tiktok.com/@jesica_milli2/video/7711838025344470302. 140K views, 136 sold. No talking, just music and abuse.",
+  "Listing says waterproof, drop-proof, and edge lighting. Keep it returnable until Jan 24: drop onto the floor mat only, and no water.",
+  "Phone propped on the dash. Music loud enough to hear. 20 seconds total."
+ ],
+ "order": 1305,
+ "product": "JBL Go 5 Speaker",
+ "productOrder": 21,
+ "proven": false,
+ "shoot": "2026-12-01",
+ "shootNo": 1,
+ "shootOrder": 2,
+ "style": "Talking Head",
+ "title": "Speaker \u00b7 \"Would your JBL survive this?\" (jesica_milli2 \u00b7 140K \u00b7 136 sold)",
+ "beats": [
+  {
+   "t": "0s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "music playing, speaker on the passenger seat"
+    }
+   ]
+  },
+  {
+   "t": "0s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "tap it, flick it, roll it across the seat"
+    }
+   ]
+  },
+  {
+   "t": "0s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "drop it onto the floor mat from seat height"
+    }
+   ]
+  },
+  {
+   "t": "0s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "pick it up, still playing, hold it to the lens"
+    }
+   ]
+  },
+  {
+   "t": "0s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "tap the light so it glows"
+    }
+   ]
+  }
+ ],
+ "yellow": true
+}

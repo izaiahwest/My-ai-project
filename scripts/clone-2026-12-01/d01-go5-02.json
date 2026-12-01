@@ -1,0 +1,78 @@
+{
+ "added": "2026-12-01",
+ "caption": "Quick unboxing & bass test! JBL GO 5 \ud83d\udd0a\ud83d\udd25 #jblspeaker #unboxing",
+ "filmed": false,
+ "format": "Shoot Day",
+ "isNew": true,
+ "kind": "word-for-word",
+ "notes": [
+  "Original: https://www.tiktok.com/@polin_official_9t4/video/7712162812415462686. 18 seconds, no talking.",
+  "Listing says waterproof, drop-proof, and edge lighting. Keep it returnable until Jan 24: drop onto the floor mat only, and no water.",
+  "Open slow, then turn the music up fast. The bass drop is the payoff."
+ ],
+ "order": 1306,
+ "product": "JBL Go 5 Speaker",
+ "productOrder": 21,
+ "proven": false,
+ "shoot": "2026-12-01",
+ "shootNo": 2,
+ "shootOrder": 2,
+ "style": "Talking Head",
+ "title": "Speaker \u00b7 \"Quick unboxing & bass test\" (polin_official \u00b7 22K \u00b7 62 sold)",
+ "beats": [
+  {
+   "t": "0s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "box in lap, slide it open"
+    }
+   ]
+  },
+  {
+   "t": "0s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "pull the speaker out, peel the plastic"
+    }
+   ]
+  },
+  {
+   "t": "0s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "power it on, the light comes on"
+    }
+   ]
+  },
+  {
+   "t": "0s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "start a song, hold it close to the phone mic"
+    },
+    {
+     "who": "You",
+     "text": "It's tiny\u2026"
+    }
+   ]
+  },
+  {
+   "t": "1s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "turn it up"
+    },
+    {
+     "who": "You",
+     "text": "listen."
+    }
+   ]
+  }
+ ],
+ "yellow": true
+}

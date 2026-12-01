@@ -1,0 +1,96 @@
+{
+ "added": "2026-12-01",
+ "caption": "Straight from work to these \ud83c\udfa7 #jbl #headphones #nurselife #giftsforhim",
+ "filmed": false,
+ "format": "Shoot Day",
+ "isNew": true,
+ "kind": "unique",
+ "notes": [
+  "Same features as the 905K video, but the hook is you in scrubs.",
+  "CHECK the box before you say it: 76 hours battery, connects to 2 devices, takes calls, JBL app. These come from the original video; cut any your pair doesn't have.",
+  "Don't say today's price out loud (it changes and can get flagged). Say 'this price' / 'normally $300' and point down at the product card, the same way the top sellers do."
+ ],
+ "order": 1303,
+ "product": "JBL Tune 530BT Headphones",
+ "productOrder": 20,
+ "proven": false,
+ "shoot": "2026-12-01",
+ "shootNo": 3,
+ "shootOrder": 1,
+ "style": "Talking Head",
+ "title": "Headphones \u00b7 \"Just got off a shift\" (your scrubs)",
+ "beats": [
+  {
+   "t": "0s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "in scrubs, take them out of the bag"
+    },
+    {
+     "who": "You",
+     "text": "I just got off a shift, and I haven't charged these in days."
+    }
+   ]
+  },
+  {
+   "t": "5s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "put them on, lean back"
+    },
+    {
+     "who": "You",
+     "text": "JBL Tune 530s. 76 hours of battery."
+    }
+   ]
+  },
+  {
+   "t": "7s",
+   "lines": [
+    {
+     "who": "You",
+     "text": "They connect to my phone and my laptop at the same time,"
+    }
+   ]
+  },
+  {
+   "t": "11s",
+   "lines": [
+    {
+     "who": "You",
+     "text": "and I can take calls without touching my phone."
+    }
+   ]
+  },
+  {
+   "t": "14s",
+   "lines": [
+    {
+     "who": "You",
+     "text": "If you know somebody who works long shifts, this is the gift."
+    }
+   ]
+  },
+  {
+   "t": "18s",
+   "lines": [
+    {
+     "who": "You",
+     "text": "And at this price, get two."
+    }
+   ]
+  },
+  {
+   "t": "20s",
+   "lines": [
+    {
+     "who": "You",
+     "text": "Link's below."
+    }
+   ]
+  }
+ ],
+ "yellow": true
+}

@@ -1,0 +1,97 @@
+{
+ "added": "2026-12-01",
+ "caption": "Save your money \ud83d\ude02 #jbl #headphones #christmasgift #clone",
+ "filmed": false,
+ "format": "Shoot Day",
+ "isNew": true,
+ "kind": "unique",
+ "notes": [
+  "Clone split: A = you planning to overspend, B = you with the JBLs.",
+  "CHECK the box before you say it: 76 hours battery, connects to 2 devices, takes calls, JBL app. These come from the original video; cut any your pair doesn't have.",
+  "Don't say today's price out loud (it changes and can get flagged). Say 'this price' / 'normally $300' and point down at the product card, the same way the top sellers do."
+ ],
+ "order": 1304,
+ "product": "JBL Tune 530BT Headphones",
+ "productOrder": 20,
+ "proven": false,
+ "shoot": "2026-12-01",
+ "shootNo": 4,
+ "shootOrder": 1,
+ "style": "Clone",
+ "title": "Headphones \u00b7 Clone: \"Getting my kid AirPods\"",
+ "beats": [
+  {
+   "t": "0s",
+   "lines": [
+    {
+     "who": "A",
+     "text": "I'm getting my kid AirPods for Christmas."
+    }
+   ]
+  },
+  {
+   "t": "2s",
+   "lines": [
+    {
+     "who": "B",
+     "text": "For what? These are JBL. 76 hours of battery."
+    }
+   ]
+  },
+  {
+   "t": "5s",
+   "lines": [
+    {
+     "who": "A",
+     "text": "Do they take calls?"
+    }
+   ]
+  },
+  {
+   "t": "6s",
+   "lines": [
+    {
+     "who": "B",
+     "text": "Built-in mic. And they connect to two devices at once."
+    }
+   ]
+  },
+  {
+   "t": "10s",
+   "lines": [
+    {
+     "who": "A",
+     "text": "How much?"
+    }
+   ]
+  },
+  {
+   "t": "11s",
+   "lines": [
+    {
+     "who": "B",
+     "text": "[point down] Look at that price."
+    }
+   ]
+  },
+  {
+   "t": "13s",
+   "lines": [
+    {
+     "who": "A",
+     "text": "\u2026where'd you get those?"
+    }
+   ]
+  },
+  {
+   "t": "14s",
+   "lines": [
+    {
+     "who": "B",
+     "text": "TikTok Shop. Free shipping. Link's below."
+    }
+   ]
+  }
+ ],
+ "yellow": true
+}

@@ -1,0 +1,101 @@
+{
+ "added": "2026-12-01",
+ "caption": "JBL at this price?? \ud83e\udd2f #jbl #headphones #stockingstuffer #tiktokshopdeals",
+ "filmed": false,
+ "format": "Shoot Day",
+ "isNew": true,
+ "kind": "unique",
+ "notes": [
+  "Based on: sheilavh39's \"don't miss them at this price\" close, moved up to the hook.",
+  "CHECK the box before you say it: 76 hours battery, connects to 2 devices, takes calls, JBL app. These come from the original video; cut any your pair doesn't have.",
+  "Don't say today's price out loud (it changes and can get flagged). Say 'this price' / 'normally $300' and point down at the product card, the same way the top sellers do.",
+  "Hold 2 seconds of silence after \"look at the price.\" Let them look down."
+ ],
+ "order": 1302,
+ "product": "JBL Tune 530BT Headphones",
+ "productOrder": 20,
+ "proven": false,
+ "shoot": "2026-12-01",
+ "shootNo": 2,
+ "shootOrder": 1,
+ "style": "Talking Head",
+ "title": "Headphones \u00b7 \"Look at the price on these\" (price does the talking)",
+ "beats": [
+  {
+   "t": "0s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "headphones in hand"
+    },
+    {
+     "who": "You",
+     "text": "JBL. 76 hours of battery."
+    }
+   ]
+  },
+  {
+   "t": "2s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "point down at the product card"
+    },
+    {
+     "who": "You",
+     "text": "And look at the price on these right now."
+    }
+   ]
+  },
+  {
+   "t": "5s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "2 seconds, just look at the camera"
+    },
+    {
+     "who": "You",
+     "text": "These are the brand new Tune 530s."
+    }
+   ]
+  },
+  {
+   "t": "7s",
+   "lines": [
+    {
+     "who": "You",
+     "text": "They connect to your phone and your laptop at the same time, and they take calls."
+    }
+   ]
+  },
+  {
+   "t": "13s",
+   "lines": [
+    {
+     "who": "You",
+     "text": "Free shipping, straight from JBL."
+    }
+   ]
+  },
+  {
+   "t": "15s",
+   "lines": [
+    {
+     "who": "You",
+     "text": "This is the stocking stuffer this year."
+    }
+   ]
+  },
+  {
+   "t": "17s",
+   "lines": [
+    {
+     "who": "You",
+     "text": "Link's below."
+    }
+   ]
+  }
+ ],
+ "yellow": true
+}

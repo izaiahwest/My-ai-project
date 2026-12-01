@@ -1,0 +1,105 @@
+{
+ "added": "2026-12-01",
+ "caption": "Winter survival for parents \ud83d\ude2e\u200d\ud83d\udca8 #nexplayground #kidsgift #indooractivities",
+ "filmed": false,
+ "format": "Shoot Day",
+ "isNew": true,
+ "kind": "unique",
+ "notes": [
+  "Takes the \"keeps kids active indoors\" line from both winners and makes it the hook.",
+  "CHECK the box: tracks body movement, game types, what's included (HDMI, power cord, remote). The travel case came with @dealswithty's bundle, so only mention it if yours has one.",
+  "Don't say today's price out loud (it changes and can get flagged). Say 'this price' / 'normally $300' and point down at the product card, the same way the top sellers do."
+ ],
+ "order": 1312,
+ "product": "Nex Playground",
+ "productOrder": 22,
+ "proven": false,
+ "shoot": "2026-12-01",
+ "shootNo": 4,
+ "shootOrder": 3,
+ "style": "Talking Head",
+ "title": "Nex \u00b7 \"Bouncing off the walls\"",
+ "beats": [
+  {
+   "t": "0s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "box in lap"
+    },
+    {
+     "who": "You",
+     "text": "If your kids are bouncing off the walls this winter\u2026"
+    }
+   ]
+  },
+  {
+   "t": "4s",
+   "lines": [
+    {
+     "who": "You",
+     "text": "this is how you tire them out."
+    }
+   ]
+  },
+  {
+   "t": "6s",
+   "lines": [
+    {
+     "who": "You",
+     "text": "Nex Playground."
+    }
+   ]
+  },
+  {
+   "t": "7s",
+   "lines": [
+    {
+     "who": "You",
+     "text": "It tracks their body, so they're jumping, dancing, swinging."
+    }
+   ]
+  },
+  {
+   "t": "12s",
+   "lines": [
+    {
+     "who": "You",
+     "text": "Party games, sports, even workouts."
+    }
+   ]
+  },
+  {
+   "t": "14s",
+   "lines": [
+    {
+     "who": "You",
+     "text": "It's normally 300 dollars, and right now it's on sale."
+    }
+   ]
+  },
+  {
+   "t": "18s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "point down"
+    },
+    {
+     "who": "You",
+     "text": "This is the gift they'll actually use after Christmas."
+    }
+   ]
+  },
+  {
+   "t": "21s",
+   "lines": [
+    {
+     "who": "You",
+     "text": "Link's below."
+    }
+   ]
+  }
+ ],
+ "yellow": true
+}

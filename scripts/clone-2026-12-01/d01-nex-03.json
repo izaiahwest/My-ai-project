@@ -1,0 +1,60 @@
+{
+ "added": "2026-12-01",
+ "caption": "Check the coupons first honey \ud83d\ude2d #nexplayground #christmasgift",
+ "filmed": false,
+ "format": "Shoot Day",
+ "isNew": true,
+ "kind": "unique",
+ "notes": [
+  "Based on: https://www.tiktok.com/@thatonemomkadie/video/7713421563193756941. 9 seconds, 204K views. She lip-syncs a trending sound holding the box. Use any trending sound or just say the line.",
+  "Don't say today's price out loud (it changes and can get flagged). Say 'this price' / 'normally $300' and point down at the product card, the same way the top sellers do.",
+  "Deadpan. Stare at the camera on the pause."
+ ],
+ "order": 1311,
+ "product": "Nex Playground",
+ "productOrder": 22,
+ "proven": false,
+ "shoot": "2026-12-01",
+ "shootNo": 3,
+ "shootOrder": 3,
+ "style": "Talking Head",
+ "title": "Nex \u00b7 \"If you paid $300 for this\u2026\" (thatonemomkadie \u00b7 204K)",
+ "beats": [
+  {
+   "t": "0s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "hold the box next to your face, no smile"
+    },
+    {
+     "who": "You",
+     "text": "If you paid 300 dollars for this\u2026"
+    }
+   ]
+  },
+  {
+   "t": "2s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "2-second stare"
+    },
+    {
+     "who": "You",
+     "text": "check again."
+    }
+   ]
+  },
+  {
+   "t": "3s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "point down"
+    }
+   ]
+  }
+ ],
+ "yellow": true
+}

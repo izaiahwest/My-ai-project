@@ -1,0 +1,91 @@
+{
+ "added": "2026-12-01",
+ "caption": "Fixed my car speakers \ud83d\ude02 #jbl #carhacks #bluetoothspeaker",
+ "filmed": false,
+ "format": "Shoot Day",
+ "isNew": true,
+ "kind": "unique",
+ "notes": [
+  "Car-native hook. Only you can film this one.",
+  "Listing says waterproof, drop-proof, and edge lighting. Keep it returnable until Jan 24: drop onto the floor mat only, and no water.",
+  "Don't say today's price out loud (it changes and can get flagged). Say 'this price' / 'normally $300' and point down at the product card, the same way the top sellers do."
+ ],
+ "order": 1308,
+ "product": "JBL Go 5 Speaker",
+ "productOrder": 21,
+ "proven": false,
+ "shoot": "2026-12-01",
+ "shootNo": 4,
+ "shootOrder": 2,
+ "style": "Talking Head",
+ "title": "Speaker \u00b7 \"My car speakers are trash\"",
+ "beats": [
+  {
+   "t": "0s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "turn on the car radio, it sounds thin"
+    },
+    {
+     "who": "You",
+     "text": "My car speakers are trash\u2026"
+    }
+   ]
+  },
+  {
+   "t": "2s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "turn the radio off, turn the JBL on"
+    },
+    {
+     "who": "You",
+     "text": "so I brought my own."
+    }
+   ]
+  },
+  {
+   "t": "4s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "let the bass hit for 2 seconds"
+    },
+    {
+     "who": "You",
+     "text": "JBL Go 5. Fits in my hand, waterproof, drop-proof."
+    }
+   ]
+  },
+  {
+   "t": "7s",
+   "lines": [
+    {
+     "who": "You",
+     "text": "Gym, shower, car, wherever."
+    }
+   ]
+  },
+  {
+   "t": "8s",
+   "lines": [
+    {
+     "who": "You",
+     "text": "And at this price, it's the easiest gift on your list."
+    }
+   ]
+  },
+  {
+   "t": "12s",
+   "lines": [
+    {
+     "who": "You",
+     "text": "Link's below."
+    }
+   ]
+  }
+ ],
+ "yellow": true
+}

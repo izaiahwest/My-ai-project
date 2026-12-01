@@ -1,0 +1,87 @@
+{
+ "added": "2026-12-01",
+ "caption": "Real JBL. That price though \ud83d\udc40 #jbl #bluetoothspeaker #stockingstuffer",
+ "filmed": false,
+ "format": "Shoot Day",
+ "isNew": true,
+ "kind": "unique",
+ "notes": [
+  "Same close as the headphone winner: let the price sell it.",
+  "Listing says waterproof, drop-proof, and edge lighting. Keep it returnable until Jan 24: drop onto the floor mat only, and no water.",
+  "Don't say today's price out loud (it changes and can get flagged). Say 'this price' / 'normally $300' and point down at the product card, the same way the top sellers do."
+ ],
+ "order": 1307,
+ "product": "JBL Go 5 Speaker",
+ "productOrder": 21,
+ "proven": false,
+ "shoot": "2026-12-01",
+ "shootNo": 3,
+ "shootOrder": 2,
+ "style": "Talking Head",
+ "title": "Speaker \u00b7 \"This is a real JBL\" (price does the talking)",
+ "beats": [
+  {
+   "t": "0s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "music already playing, speaker in your palm"
+    },
+    {
+     "who": "You",
+     "text": "This is a real JBL speaker."
+    }
+   ]
+  },
+  {
+   "t": "2s",
+   "lines": [
+    {
+     "who": "You",
+     "text": "Waterproof, drop-proof, and it lights up."
+    }
+   ]
+  },
+  {
+   "t": "4s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "tap the light"
+    }
+   ]
+  },
+  {
+   "t": "4s",
+   "lines": [
+    {
+     "who": "dir",
+     "text": "point down at the product card"
+    },
+    {
+     "who": "You",
+     "text": "And look at the price right now."
+    }
+   ]
+  },
+  {
+   "t": "6s",
+   "lines": [
+    {
+     "who": "You",
+     "text": "Stocking stuffer for literally anybody."
+    }
+   ]
+  },
+  {
+   "t": "8s",
+   "lines": [
+    {
+     "who": "You",
+     "text": "Link's below."
+    }
+   ]
+  }
+ ],
+ "yellow": true
+}
