@@ -8,7 +8,7 @@ July 2024 street photo (front and left side) and the two Redfin photos (front an
 |---|---|
 | `izzy_house_instructions.pdf` | The full building manual: cover, one step per page, parts box for each step, sub-builds in yellow boxes, red arrows on new parts, finished model, parts inventory |
 | `cover.png` | The box-art cover (page 1 of the manual) |
-| `cover_render.png` | The cover picture before the title is added (Blender render, `tools/cover_scene2.py`) |
+| `cover_render.png` | The cover picture before the title is added (Blender render at real toy size with a blurred neighborhood behind it: `tools/cover_scene3.py` + `tools/compose_cover.py`) |
 | `parts_list.csv` | Every part: quantity, BrickLink part + color id, **how many LEGO sets it came in, last year made, LEGO element ID** (from Rebrickable's database) |
 | `bricklink_wanted_list.xml` | Upload this to BrickLink (Wanted → Upload) to buy everything in one go |
 | `house.ldr` | The 3D model (opens in Studio / LeoCAD / LDraw) |
@@ -59,5 +59,6 @@ July 2024 street photo (front and left side) and the two Redfin photos (front an
 python3 tools/house2_model.py                                  # build + checks
 RB_DATA=<folder with Rebrickable csv.gz> python3 tools/part_check.py 3037:0   # one-time: builds .cache/rb_index.json
 HOUSE_MODEL=house2_model python3 tools/house_booklet.py        # manual, parts list, BrickLink list
-blender -b -P tools/cover_scene2.py -- house.obj cover_render.png 320   # cover picture (house.obj from LeoCAD -obj)
+blender -b -P tools/cover_scene3.py -- house.obj cover_render.png 160 100   # cover passes (house.obj from LeoCAD -obj)
+python3 tools/compose_cover.py cover_render   # sharp model + soft background -> cover_render.png
 ```
