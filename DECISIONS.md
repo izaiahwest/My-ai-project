@@ -45,3 +45,4 @@ Newest at the bottom. Format: date: decision (why).
 ## 2026-12-11: Journey content (proposed)
 - He wants raw "yapping" journey content (goals, TikTok Shop journey, tips) and asked whether to repurpose it to his main Instagram (travel/photography until now). He returned his Sony a7 IV; travel content is on hold so he can go all in on TikTok Shop.
 - Our recommendation: yes, with shop videos first, a separate TikTok account for the journey, the same video on IG Reels, and one yap a day filmed after the product batch. Draft in journey/PLAN.md. Waiting on his answers.
+- 2026-12-11 (his call): Journey content goes on a **new TikTok account** and is reposted with repurpose.io to his **main Instagram**, not a new one. The shop account stays shoppable/ad videos only. Recommended framing: the "$10K/month x3 → quit my job" arc, plus an email list from day 1 (journey/PLAN.md).

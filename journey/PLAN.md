@@ -1,6 +1,6 @@
 # Journey content plan (draft, 2026-12-11)
 
-Status: **proposed, waiting on his answers**. Nothing here is decided until it is in DECISIONS.md.
+Status: **partly decided** (2026-12-11): new TikTok account, reposted to his **main** Instagram with repurpose.io. The rest waits on his answers. Nothing here is decided until it is in DECISIONS.md.
 
 ## What he asked
 Should he make raw "yapping" journey content (his goals, his TikTok Shop journey, tips) and repurpose it to his main Instagram, which until now has been travel, drone and photography content?
@@ -18,8 +18,12 @@ Yes, with three guardrails:
 - Travel stays the long-term reward. The shop income is what pays for the trips, and that story connects the two.
 - Risk: some travel followers unfollow, and the first few posts may get lower reach. We'll measure that, not guess.
 
-## What it could turn into (later, not now)
-A personal brand in the TikTok Shop space: trust, brand deals, and maybe coaching or a community. **No numbers for any of this.** We don't have data, so we won't guess.
+## What to strive for (our recommendation, 2026-12-11)
+- **The arc, not a diary:** "Can a guy with a full-time job hit $10K/month 3 months in a row and quit?" It has stakes, a scoreboard and an ending (quitting day), then season 2 (full time). Travel content died because it had no engine and no destination. This has both.
+- **North star:** become the go-to "TikTok Shop with a full-time job, run by a system" person. Measure it by the journey account's followers and a **list he owns** (emails or DMs), not by views.
+- **The list starts on day 1:** a free thing in the bio (his product-picking rules, or the hook list) collects emails.
+- **Monetize only after the proof:** once he has several $10K months, sell to that audience. Options: a community, coaching, or the system itself (scripts, editing machine). No revenue numbers for this; we have no data.
+- **Brands:** his real credibility with brands is his shop sales. The journey content helps a little. Don't build it for brands.
 
 ## Content pillars
 1. **The run.** "Going for $10K months while working full time." Daily or weekly check-ins with real numbers from his dashboard.
@@ -38,8 +42,7 @@ A personal brand in the TikTok Shop space: trust, brand deals, and maybe coachin
 | Review | us | After 30 days, a 3-line report: keep, change or kill |
 
 ## Open questions (ask one at a time)
-1. Separate TikTok account for the journey, or the shop account?
 2. Is he OK sharing real income numbers on camera?
 3. Captions on yap videos? (His no-captions rule is for shop videos.)
 4. How often: daily, or 3 times a week to start?
-5. Endgame: just a brand, or eventually coaching or a community?
+5. Open to eventually selling something (community, coaching, the system) once the $10K months are proven?
