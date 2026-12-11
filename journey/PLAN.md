@@ -22,6 +22,7 @@ Yes, with three guardrails:
 - **The arc, not a diary:** "Can a guy with a full-time job hit $10K/month 3 months in a row and quit?" It has stakes, a scoreboard and an ending (quitting day), then season 2 (full time). Travel content died because it had no engine and no destination. This has both.
 - **North star:** become the go-to "TikTok Shop with a full-time job, run by a system" person. Measure it by the journey account's followers and a **list he owns** (emails or DMs), not by views.
 - **The list starts on day 1:** a free thing in the bio (his product-picking rules, or the hook list) collects emails.
+- **His endgame (2026-12-11):** connection first. Find and talk with people on the same path, because it's lonely doing this in Ohio. Selling something is OK later **only** if it's done right: real results, not generic, no hollow course. Leaning no for now.
 - **Monetize only after the proof:** once he has several $10K months, sell to that audience. Options: a community, coaching, or the system itself (scripts, editing machine). No revenue numbers for this; we have no data.
 - **Brands:** his real credibility with brands is his shop sales. The journey content helps a little. Don't build it for brands.
 
@@ -45,4 +46,3 @@ Yes, with three guardrails:
 2. Is he OK sharing real income numbers on camera?
 3. Captions on yap videos? (His no-captions rule is for shop videos.)
 4. How often: daily, or 3 times a week to start?
-5. Open to eventually selling something (community, coaching, the system) once the $10K months are proven?
