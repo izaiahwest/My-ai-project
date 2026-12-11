@@ -54,3 +54,5 @@ Newest at the bottom. Format: date: decision (why).
 - Booklet: 63 steps of ≤10 pieces, a blue parts box per step, yellow sub-build boxes, inventory at the back. No new-part highlighting, like real LEGO manuals.
 - Part/color availability still unchecked: the Rebrickable download needs his approval.
 - 2026-12-11: Booklet restyled to match real manual photos he sent: gray paper, 2 steps per page, white parts boxes, yellow sub-build boxes, red arrows to new parts (fixed camera + image diff), progress bar. Cover in a box-art style (night sky, mountains, meadow, hero model) with our own red "IZZY" badge, not LEGO's logo (trademark).
+
+- 2026-12-11 · LEGO house cover: replaced the flat illustrated cover with a photo-real Blender render of the model on a neighborhood street (his feedback: "way too generic"). No LEGO logo or branding on it; we use our own IZZY BRICKWORKS badge.

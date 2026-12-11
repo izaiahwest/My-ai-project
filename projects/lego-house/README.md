@@ -30,3 +30,7 @@ Izzy's house (from his Redfin photos), with no yard or tree. About **10 in wide 
 `tools/house_model.py` designs the house: walls, windows, roof sections, and structure checks (no gaps, nothing sitting on a sloped top, one connected piece).
 `tools/house_booklet.py` renders every step with LeoCAD and builds the booklet.
 Rebuild: `python3 tools/house_booklet.py` (needs `apt install leocad ldraw-parts xvfb`).
+
+## Cover
+- `cover_render.png`: the model rendered in Blender (Cycles, LEGO plastic material, beveled edges) on a built neighborhood street. `tools/cover_scene.py` makes it from the LeoCAD OBJ export.
+- `cover.png`: the finished box-art cover (title, badge, piece count) and page 1 of the manual.
