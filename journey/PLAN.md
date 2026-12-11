@@ -43,11 +43,10 @@ Yes, with three guardrails:
 |---|---|---|
 | Prompt | us | Each night, one yap prompt for tomorrow, built from his real numbers and what happened. Added to the bottom of scripts/YYYY-MM-DD.md |
 | Film | him | One take in the car, 1–3 min, loose. Clap before it like any other video |
-| Edit | us | Same editor (silence cuts, retakes). Captions are TBD, because IG viewers often watch on mute. Ask him |
+| Edit | him/tool | **Cut AI** for the cuts (he already trusts it) + **captions on**. Raw style, low bar: cuts + captions, done. No Claude editing loop for yap videos |
 | Caption + post | us | Second TikTok account + IG Reels, through repurpose.io or Metricool (whichever can route it, still to confirm) |
 | Track | us | journey/LOG.csv: date, pillar, hook, views 24h/48h, follows, saves |
 | Review | us | After 30 days, a 3-line report: keep, change or kill |
 
 ## Open questions (ask one at a time)
-3. Captions on yap videos? (His no-captions rule is for shop videos.)
 4. How often: daily, or 3 times a week to start?
