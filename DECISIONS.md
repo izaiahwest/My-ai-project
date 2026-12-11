@@ -41,3 +41,7 @@ Newest at the bottom. Format: date: decision (why).
 - **His rules now in code:** clone audio exactly as recorded (no normalize/limit/EQ/compression; only a 2 ms click guard at cuts, `declick_ms`); straight CapCut-style split, 10 px feather, default center, moves 35-65% per turn only to show a product; real listener footage (multiple real stretches before ever repeating; repeats get flagged); settings in `clone_settings.json`; QC measures lip-sync, frames, black/frozen, clipping, words, gaps, camera moved, split crossings.
 - Pacing kept at his approved back-to-back (`turn_gap_ms` 0); adjustable.
 - He doesn't need finished videos texted when we revise; delivery = iCloud Drive › TikTok Edits (+ shown in chat).
+
+## 2026-12-11: Journey content (proposed)
+- He wants raw "yapping" journey content (goals, TikTok Shop journey, tips) and asked whether to repurpose it to his main Instagram (travel/photography until now). He returned his Sony a7 IV; travel content is on hold so he can go all in on TikTok Shop.
+- Our recommendation: yes, with shop videos first, a separate TikTok account for the journey, the same video on IG Reels, and one yap a day filmed after the product batch. Draft in journey/PLAN.md. Waiting on his answers.

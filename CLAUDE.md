@@ -7,6 +7,7 @@ Read this whole file at the start of every session. Then read `DECISIONS.md` and
 - **Numbers he gave us** (don't change them, and only update them when he gives new ones):
   - About $7K/month from TikTok Shop over the last 2–3 months.
   - About $7.3K this month as of mid-November, since he started posting heavy.
+  - (2026-12-11) Made about $18K from TikTok Shop last year. On track for about $15K this month (December), posting about 10 videos a day.
   - Wants $15K this month. **The real goal is $10K/month for several months in a row**, which is the number that lets him go all in.
 - **Volume**: 10–15 videos a day. ChatGPT is connected to his Google Calendar and blocks his posting time.
 - **Tools**: Daily Virals (paid, logged in on his browser), ChatGPT ($20), Cut AI (cuts videos), repurpose.io (TikTok → Facebook), Claude ($20 now, moving to Max once editing runs daily).
