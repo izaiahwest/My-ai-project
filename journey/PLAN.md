@@ -26,6 +26,12 @@ Yes, with three guardrails:
 - **Monetize only after the proof:** once he has several $10K months, sell to that audience. Options: a community, coaching, or the system itself (scripts, editing machine). No revenue numbers for this; we have no data.
 - **Brands:** his real credibility with brands is his shop sales. The journey content helps a little. Don't build it for brands.
 
+## Showing earnings (his call, 2026-12-11: yes, with these rules)
+- Numbers are the **scoreboard for the challenge**, not a flex. Always next to the goal: "$X of $10K."
+- Every number gets a **why**: what worked, what didn't.
+- Show **bad weeks and flops** too, plus costs (tools, time).
+- Real dashboard numbers only. No lifestyle shots, no "easy money" framing.
+
 ## Content pillars
 1. **The run.** "Going for $10K months while working full time." Daily or weekly check-ins with real numbers from his dashboard.
 2. **Receipts.** What sold, what flopped, and why. Data comes from posted/LOG.csv.
@@ -43,6 +49,5 @@ Yes, with three guardrails:
 | Review | us | After 30 days, a 3-line report: keep, change or kill |
 
 ## Open questions (ask one at a time)
-2. Is he OK sharing real income numbers on camera?
 3. Captions on yap videos? (His no-captions rule is for shop videos.)
 4. How often: daily, or 3 times a week to start?
