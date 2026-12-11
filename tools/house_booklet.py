@@ -573,7 +573,7 @@ def build_pdf_v2(m, steps, attached, shots, icons, subs, path):
     inv_items = sorted(Counter((p["part"], p["color"]) for p in m.pieces).items(), key=lambda kv: (kv[0][1], kv[0][0]))
     per_inv = 7 * 5
     total_pages = 1 + n_step_pages + 1 + math.ceil(len(inv_items) / per_inv)
-    pages = [cover_v2(m, os.path.join(WORK, "full_front.png"))]
+    pages = [cover_v3(m)]
     page_no = 1
 
     for pstart in range(0, len(steps), 2):
@@ -657,6 +657,54 @@ def build_pdf_v2(m, steps, attached, shots, icons, subs, path):
         pages.append(pg)
     pages[0].save(path, save_all=True, append_images=pages[1:], resolution=150)
     return len(pages)
+
+
+
+COVER_PHOTO = os.path.join(OUT, "cover_render.png")
+
+
+def cover_v3(m):
+    """Box-art cover from the Blender render (tools/cover_scene.py) + title graphics."""
+    from PIL import ImageEnhance, ImageFilter
+    import numpy as np
+    if not os.path.exists(COVER_PHOTO):
+        return cover_v2(m, os.path.join(WORK, "full_front.png"))
+    W, Hh = PAGE
+    ph = Image.open(COVER_PHOTO).convert("RGB").resize(PAGE, Image.LANCZOS)
+    ph = ImageEnhance.Color(ph).enhance(1.18)
+    ph = ImageEnhance.Contrast(ph).enhance(1.08)
+    # soft vignette
+    yy, xx = np.mgrid[0:Hh, 0:W]
+    r = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - Hh / 2) / (Hh / 2)) ** 2)
+    v = np.clip(1.0 - 0.28 * np.clip(r - 0.55, 0, None) ** 1.6, 0.55, 1)[..., None]
+    ph = Image.fromarray((np.asarray(ph) * v).astype("uint8")).convert("RGBA")
+
+    def shadow_text(xy, text, f, fill, stroke, sw, anchor="lm", blur=6, off=(5, 6)):
+        lay = Image.new("RGBA", PAGE, (0, 0, 0, 0))
+        ImageDraw.Draw(lay).text((xy[0] + off[0], xy[1] + off[1]), text, font=f, fill=(0, 0, 0, 150),
+                                 anchor=anchor, stroke_width=sw, stroke_fill=(0, 0, 0, 150))
+        ph.alpha_composite(lay.filter(ImageFilter.GaussianBlur(blur)))
+        ImageDraw.Draw(ph).text(xy, text, font=f, fill=fill, anchor=anchor, stroke_width=sw, stroke_fill=stroke)
+
+    # badge with drop shadow
+    lay = Image.new("RGBA", PAGE, (0, 0, 0, 0))
+    ImageDraw.Draw(lay).rounded_rectangle([68, 66, 342, 268], radius=24, fill=(0, 0, 0, 140))
+    ph.alpha_composite(lay.filter(ImageFilter.GaussianBlur(10)))
+    d = ImageDraw.Draw(ph)
+    d.rounded_rectangle([56, 52, 330, 254], radius=24, fill=(214, 22, 26), outline=(255, 214, 0), width=7)
+    d.text((193, 130), "IZZY", fill="white", font=font(86, True), anchor="mm", stroke_width=6,
+           stroke_fill=(70, 10, 10))
+    d.text((193, 212), "BRICKWORKS", fill=(255, 222, 70), font=font(27, True), anchor="mm")
+    shadow_text((372, 112), "MY HOUSE", font(124, True), "white", (18, 42, 96), 10)
+    shadow_text((380, 214), "No. 0001  ·  Brick-built model", font(34, True), "white", (18, 42, 96), 4)
+    # piece count tag
+    lay = Image.new("RGBA", PAGE, (0, 0, 0, 0))
+    ImageDraw.Draw(lay).rounded_rectangle([66, Hh - 158, 346, Hh - 56], radius=20, fill=(0, 0, 0, 130))
+    ph.alpha_composite(lay.filter(ImageFilter.GaussianBlur(8)))
+    d = ImageDraw.Draw(ph)
+    d.rounded_rectangle([56, Hh - 170, 336, Hh - 68], radius=20, fill=(255, 205, 40), outline="white", width=5)
+    d.text((196, Hh - 119), f"{len(m.pieces)} pcs", fill=(25, 25, 25), font=font(50, True), anchor="mm")
+    return ph.convert("RGB")
 
 
 if __name__ == "__main__":
