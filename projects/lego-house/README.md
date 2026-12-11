@@ -12,7 +12,7 @@ Izzy's house (from his Redfin photos), with no yard or tree. About **10 in wide 
 ## Files
 | File | What it is |
 |---|---|
-| `izzy_house_instructions.pdf` | LEGO-style instructions: cover, 63 steps, finished model, parts inventory |
+| `izzy_house_instructions.pdf` | Instruction manual (36 pages): box-art cover, 63 steps two per page with parts boxes, mini-build boxes and red arrows, finished model, parts inventory |
 | `bricklink_wanted_list.xml` | Upload to BrickLink → Easy Buy to order everything |
 | `parts_list.csv` | Same list as a spreadsheet |
 | `house.ldr` | 3D model with build steps (opens in BrickLink Studio / LeoCAD) |

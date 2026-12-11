@@ -53,3 +53,4 @@ Newest at the bottom. Format: date: decision (why).
 - Model: 514 pieces, ~10 x 8 x 9 in. Walls 1 stud thick on two layers of plates. Roof made of 45° slopes, with hidden dark-gray supports under the valleys (shown as "build first" boxes).
 - Booklet: 63 steps of ≤10 pieces, a blue parts box per step, yellow sub-build boxes, inventory at the back. No new-part highlighting, like real LEGO manuals.
 - Part/color availability still unchecked: the Rebrickable download needs his approval.
+- 2026-12-11: Booklet restyled to match real manual photos he sent: gray paper, 2 steps per page, white parts boxes, yellow sub-build boxes, red arrows to new parts (fixed camera + image diff), progress bar. Cover in a box-art style (night sky, mountains, meadow, hero model) with our own red "IZZY" badge, not LEGO's logo (trademark).

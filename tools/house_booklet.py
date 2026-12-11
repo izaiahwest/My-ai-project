@@ -79,7 +79,7 @@ def units_and_steps(m):
 def leocad(ldr, png, w, h, angles=CAM, extra=()):
     cmd = ["xvfb-run", "-a", "-s", "-screen 0 2000x1600x24", "leocad", "-l", G.LIB, "-i", png,
            "-w", str(w), "-h", str(h), "-ss", "6", "--aa-samples", "8", "--line-width", "2",
-           "--camera-angles", angles[0], angles[1], "--orthographic", *extra, ldr]
+           *(["--camera-angles", angles[0], angles[1]] if angles else []), "--orthographic", *extra, ldr]
     subprocess.run(cmd, check=True, capture_output=True)
 
 
@@ -89,9 +89,15 @@ def ldr_line(p):
             + f" {p['part']}.dat")
 
 
+def on_white(img):
+    img = img.convert("RGBA")
+    bg = Image.new("RGBA", img.size, (255, 255, 255, 255))
+    return Image.alpha_composite(bg, img).convert("RGB")
+
+
 def trim(img, pad=6):
     """Crop white background and make it transparent."""
-    img = img.convert("RGBA")
+    img = on_white(img).convert("RGBA")
     px = img.load()
     W, Hh = img.size
     for y in range(Hh):
@@ -117,8 +123,10 @@ def render_all(m, steps, attached):
                 lines.append(ldr_line(m.pieces[a]))
         lines.append("0 STEP")
     open(os.path.join(OUT, "house.ldr"), "w").write("\n".join(lines) + "\n")
-    leocad(os.path.join(OUT, "house.ldr"), os.path.join(WORK, "step.png"), 1800, 1400,
-           extra=("-f", "1", "-t", str(len(steps))))
+    # one fixed camera for every step, so the house never jumps around and new parts can be found
+    leocad(os.path.join(OUT, "house.ldr"), os.path.join(WORK, "step.png"), 1500, 1500, None,
+           extra=("--fov", "20", "--camera-position-ldraw", "-1668", "-1765", "-2636", "320", "-265", "200",
+                  "0", "-1", "0", "-f", "1", "-t", str(len(steps))))
     shots = sorted(glob.glob(os.path.join(WORK, "step*.png")))
     assert len(shots) == len(steps), (len(shots), len(steps))
     # full model views
@@ -353,13 +361,302 @@ def main():
                 seen[a] += 1
     assert len(seen) == len(m.pieces) and max(seen.values()) == 1
     shots, icons, subs = render_all(m, steps, attached)
-    pages = build_pdf(m, steps, attached, shots, icons, subs, os.path.join(OUT, "izzy_house_instructions.pdf"))
+    pages = build_pdf_v2(m, steps, attached, shots, icons, subs, os.path.join(OUT, "izzy_house_instructions.pdf"))
     rows = write_lists(m)
     for name in ("front", "back"):
         im = trim(Image.open(os.path.join(WORK, f"full_{name}.png")))
         bg = Image.new("RGB", im.size, "white"); bg.paste(im, mask=im)
         bg.save(os.path.join(OUT, f"preview_{name}.png"))
     print(f"pieces {len(m.pieces)}  steps {len(steps)}  pages {pages}  part types {len(rows)}")
+
+
+
+# ================================================================== manual-style layout (v2)
+PAPER = (226, 228, 230)
+INK = (40, 40, 40)
+YELLOW_BOX = (247, 238, 196)
+RED = (214, 26, 26)
+
+
+def diff_targets(prev, cur, max_n=3):
+    """Where did new parts appear? Compare two renders from the same fixed camera."""
+    import numpy as np
+    a = np.asarray(prev.convert("RGB"), dtype=np.int16)
+    b = np.asarray(cur.convert("RGB"), dtype=np.int16)
+    mask = (np.abs(a - b).sum(2) > 60)
+    if mask.sum() < 30:
+        return []
+    # cluster on a coarse grid
+    g = 24
+    Hh, W = mask.shape
+    cells = {}
+    for y in range(0, Hh, g):
+        for x in range(0, W, g):
+            c = int(mask[y:y + g, x:x + g].sum())
+            if c > g * g * 0.08:
+                cells[(x // g, y // g)] = c
+    seen, groups = set(), []
+    for c in cells:
+        if c in seen:
+            continue
+        stack, grp = [c], []
+        seen.add(c)
+        while stack:
+            u = stack.pop(); grp.append(u)
+            for dx in (-2, -1, 0, 1, 2):
+                for dy in (-2, -1, 0, 1, 2):
+                    v = (u[0] + dx, u[1] + dy)
+                    if v in cells and v not in seen:
+                        seen.add(v); stack.append(v)
+        w = sum(cells[u] for u in grp)
+        cx = sum((u[0] + .5) * g * cells[u] for u in grp) / w
+        cy = sum((u[1] + .5) * g * cells[u] for u in grp) / w
+        top = min(u[1] for u in grp) * g
+        groups.append((w, cx, cy, top))
+    groups.sort(reverse=True)
+    return [(cx, cy, top) for w, cx, cy, top in groups[:max_n] if w > 400]
+
+
+def red_arrow(d, tip, length=95, ang=-60, width=9):
+    a = math.radians(ang)
+    tail = (tip[0] - length * math.cos(a), tip[1] + length * math.sin(a))
+    ux, uy = (tip[0] - tail[0]) / length, (tip[1] - tail[1]) / length
+    base = (tip[0] - ux * 26, tip[1] - uy * 26)
+    d.line([tail, base], fill=RED, width=width)
+    px, py = -uy, ux
+    d.polygon([tip, (base[0] + px * 16, base[1] + py * 16), (base[0] - px * 16, base[1] - py * 16)], fill=RED)
+
+
+def parts_box_v2(counter, icons, max_w=640):
+    items = sorted(counter.items(), key=lambda kv: (kv[0][1], -icons[kv[0]].width))
+    pad, gap = 16, 20
+    rows, row, x, rh = [], [], 0, 0
+    for key, q in items:
+        ic = icons[key].copy()
+        ic.thumbnail((150, 120))
+        if row and x + ic.width + gap > max_w:
+            rows.append((row, rh)); row, x, rh = [], 0, 0
+        row.append((ic, q)); x += ic.width + gap; rh = max(rh, ic.height + 30)
+    if row:
+        rows.append((row, rh))
+    W = max(sum(ic.width + gap for ic, _ in r) for r, _ in rows) + 2 * pad - gap
+    Hh = sum(h for _, h in rows) + 2 * pad
+    img = Image.new("RGBA", (max(W, 90), Hh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    rounded(d, [0, 0, img.width - 1, Hh - 1], 14, "white", (160, 160, 160), 2)
+    y = pad
+    for r, rh in rows:
+        x = pad
+        for ic, q in r:
+            img.alpha_composite(ic, (x, y + rh - 30 - ic.height))
+            d.text((x + ic.width // 2, y + rh - 24), f"{q}x", fill=INK, font=font(18), anchor="mt")
+            x += ic.width + gap
+        y += rh
+    return img
+
+
+def sub_box_v2(sub_img, counter, icons, times):
+    pb = parts_box_v2(counter, icons, max_w=330)
+    sub = sub_img.copy()
+    sub.thumbnail((300, 230))
+    W = max(pb.width, sub.width) + 36
+    Hh = pb.height + sub.height + 54
+    img = Image.new("RGBA", (W, Hh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    # pale yellow panel with one big rounded corner, like a sub-build page
+    d.rounded_rectangle([0, 0, W - 1, Hh - 1], radius=34, fill=YELLOW_BOX)
+    d.rectangle([0, 0, 34, 34], fill=YELLOW_BOX)
+    img.alpha_composite(pb, (18, 14))
+    d.text((W // 2, pb.height + 22), "▼", fill=(90, 90, 90), font=font(22, True), anchor="mt")
+    img.alpha_composite(sub, ((W - sub.width) // 2, pb.height + 46))
+    if times > 1:
+        d.text((W - 14, Hh - 10), f"{times}x", fill=INK, font=font(34, True), anchor="rb")
+    return img
+
+
+def footer_v2(d, page_no, total):
+    y = PAGE[1] - 52
+    d.line([90, y, PAGE[0] - 90, y], fill=(150, 150, 150), width=6)
+    x = 90 + (PAGE[0] - 180) * page_no / total
+    d.line([90, y, x, y], fill=(80, 80, 80), width=6)
+    d.ellipse([x - 9, y - 9, x + 9, y + 9], fill=(80, 80, 80))
+    d.text((40, y), str(page_no), fill=INK, font=font(22), anchor="lm")
+    d.text((PAGE[0] - 40, y), str(page_no), fill=INK, font=font(22), anchor="rm")
+
+
+def cover_v2(m, path_img):
+    import random
+    rnd = random.Random(7)
+    W, Hh = PAGE
+    cov = Image.new("RGB", PAGE)
+    d = ImageDraw.Draw(cov)
+    # sky: deep blue night at the top fading to bright day near the horizon
+    for y in range(Hh):
+        t = y / Hh
+        top, mid = (14, 34, 92), (150, 200, 240)
+        c = tuple(int(top[i] + (mid[i] - top[i]) * min(1, t / 0.62)) for i in range(3))
+        d.line([0, y, W, y], fill=c)
+    for _ in range(140):
+        x, y = rnd.randrange(W), rnd.randrange(int(Hh * 0.35))
+        r = rnd.choice((1, 1, 2, 3))
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255))
+    # mountains with snow caps
+    def ridge(base_y, amp, col, snow, seed):
+        rr = random.Random(seed)
+        pts, x = [(0, Hh)], 0
+        peaks = []
+        while x <= W + 120:
+            y = base_y - rr.uniform(0.3, 1.0) * amp
+            pts.append((x, y)); peaks.append((x, y)); x += rr.randint(140, 260)
+            pts.append((x, base_y - rr.uniform(0, 0.25) * amp)); x += rr.randint(80, 160)
+        pts += [(W, Hh)]
+        d.polygon(pts, fill=col)
+        for (px, py) in peaks:
+            d.polygon([(px, py), (px - 46, py + 52), (px - 14, py + 40), (px + 8, py + 58), (px + 44, py + 48)],
+                      fill=snow)
+    ridge(int(Hh * 0.62), 330, (128, 140, 160), (242, 246, 252), 3)
+    ridge(int(Hh * 0.68), 210, (98, 112, 130), (230, 236, 245), 11)
+    # meadow
+    for y in range(int(Hh * 0.66), Hh):
+        t = (y - Hh * 0.66) / (Hh * 0.34)
+        c = (int(120 + 40 * t), int(170 - 20 * t), int(70 - 20 * t))
+        d.line([0, y, W, y], fill=c)
+    for _ in range(260):
+        x, y = rnd.randrange(W), rnd.randrange(int(Hh * 0.7), Hh)
+        d.line([x, y, x + rnd.randint(-4, 4), y - rnd.randint(6, 16)], fill=(70, 130, 50), width=2)
+    # pine trees at the sides
+    for (tx, ty, s) in ((80, 860, 1.0), (175, 900, 0.8), (1560, 840, 1.1), (1475, 910, 0.75)):
+        d.rectangle([tx - 8 * s, ty, tx + 8 * s, ty + 40 * s], fill=(90, 60, 40))
+        for k in range(4):
+            yy = ty - k * 55 * s
+            d.polygon([(tx, yy - 90 * s), (tx - (70 - k * 12) * s, yy + 10 * s), (tx + (70 - k * 12) * s, yy + 10 * s)],
+                      fill=(30, 100 - k * 6, 60))
+    # hero model with a soft shadow
+    hero = trim(Image.open(path_img))
+    sc = min(1250 / hero.width, 860 / hero.height)
+    hero = hero.resize((int(hero.width * sc), int(hero.height * sc)), Image.LANCZOS)
+    hx, hy = W - hero.width - 90, Hh - hero.height - 70
+    shadow = Image.new("RGBA", PAGE, (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).ellipse([hx + 40, hy + hero.height - 70, hx + hero.width - 20, hy + hero.height + 40],
+                                   fill=(20, 50, 20, 110))
+    from PIL import ImageFilter
+    cov = Image.alpha_composite(cov.convert("RGBA"), shadow.filter(ImageFilter.GaussianBlur(24)))
+    cov.alpha_composite(hero, (hx, hy))
+    d = ImageDraw.Draw(cov)
+    # red badge (original mark) + big outlined title
+    d.rounded_rectangle([60, 55, 330, 255], radius=22, fill=(218, 30, 30), outline=(255, 215, 0), width=6)
+    d.text((195, 128), "IZZY", fill="white", font=font(84, True), anchor="mm", stroke_width=5, stroke_fill=(40, 20, 20))
+    d.text((195, 210), "BRICKWORKS", fill=(255, 225, 80), font=font(26, True), anchor="mm")
+    d.text((370, 105), "MY HOUSE", fill="white", font=font(118, True), anchor="lm",
+           stroke_width=9, stroke_fill=(20, 40, 90))
+    d.text((376, 205), "No. 0001", fill="white", font=font(38, True), anchor="lm",
+           stroke_width=4, stroke_fill=(20, 40, 90))
+    d.rounded_rectangle([60, Hh - 170, 330, Hh - 70], radius=18, fill=(255, 205, 40), outline="white", width=4)
+    d.text((195, Hh - 120), f"{len(m.pieces)} pcs", fill=(30, 30, 30), font=font(48, True), anchor="mm")
+    return cov.convert("RGB")
+
+
+def build_pdf_v2(m, steps, attached, shots, icons, subs, path):
+    # common crop for all step renders (they share one camera)
+    last = on_white(Image.open(shots[-1]))
+    import numpy as np
+    arr = np.asarray(last)
+    nz = np.where((arr < 245).any(2))
+    crop = (max(0, nz[1].min() - 20), max(0, nz[0].min() - 20), nz[1].max() + 20, nz[0].max() + 20)
+    imgs = [on_white(Image.open(s)).crop(crop) for s in shots]
+
+    PANEL_W = PAGE[0] // 2
+    model_box = (PANEL_W - 70, 720)
+    sc = min(model_box[0] / imgs[0].width, model_box[1] / imgs[0].height)
+
+    n_step_pages = math.ceil(len(steps) / 2)
+    inv_items = sorted(Counter((p["part"], p["color"]) for p in m.pieces).items(), key=lambda kv: (kv[0][1], kv[0][0]))
+    per_inv = 7 * 5
+    total_pages = 1 + n_step_pages + 1 + math.ceil(len(inv_items) / per_inv)
+    pages = [cover_v2(m, os.path.join(WORK, "full_front.png"))]
+    page_no = 1
+
+    for pstart in range(0, len(steps), 2):
+        page_no += 1
+        pg = Image.new("RGB", PAGE, PAPER)
+        d = ImageDraw.Draw(pg)
+        if pstart + 1 < len(steps):
+            d.line([PANEL_W, 40, PANEL_W, PAGE[1] - 90], fill=(120, 120, 120), width=2)
+        for slot, s in enumerate(range(pstart, min(pstart + 2, len(steps)))):
+            st = steps[s]
+            ox = slot * PANEL_W
+            loose, subs_here, sub_parts = Counter(), Counter(), {}
+            for n in st:
+                if attached[n]:
+                    sig = sub_sig(m, n, attached[n])
+                    subs_here[sig] += 1
+                    sub_parts[sig] = Counter((m.pieces[q]["part"], m.pieces[q]["color"]) for q in [n] + attached[n])
+                else:
+                    p = m.pieces[n]
+                    loose[(p["part"], p["color"])] += 1
+            # model, bottom of panel
+            img = imgs[s].resize((int(imgs[s].width * sc), int(imgs[s].height * sc)), Image.LANCZOS)
+            mx = ox + (PANEL_W - img.width) // 2
+            my = PAGE[1] - 95 - img.height
+            # paste with white -> paper
+            arr = np.asarray(img).copy()
+            white = (arr > 246).all(2)
+            arr[white] = PAPER
+            pg.paste(Image.fromarray(arr), (mx, my))
+            # red arrows at new parts
+            prev = imgs[s - 1] if s > 0 else None
+            if prev is not None:
+                for (cx, cy, top) in diff_targets(prev, imgs[s]):
+                    tip = (mx + cx * sc, my + (top + (cy - top) * 0.35) * sc)
+                    red_arrow(d, tip)
+            # header: parts box, step number, sub-builds
+            y = 40
+            if loose:
+                pb = parts_box_v2(loose, icons, max_w=PANEL_W - 120)
+                pg.paste(pb, (ox + 40, y), pb); y += pb.height + 8
+            d.text((ox + 44, y), str(s + 1), fill=INK, font=font(70, True)); y += 92
+            sx = ox + 40
+            for sig, times in subs_here.items():
+                sb = sub_box_v2(subs[sig], sub_parts[sig], icons, times)
+                if sx + sb.width > ox + PANEL_W - 20:
+                    sx = ox + 40
+                pg.paste(sb, (sx, y), sb)
+                sx += sb.width + 14
+        footer_v2(d, page_no, total_pages)
+        pages.append(pg)
+
+    # finished model
+    page_no += 1
+    pg = Image.new("RGB", PAGE, PAPER)
+    d = ImageDraw.Draw(pg)
+    for name, box, pos in (("front", (1000, 900), (50, 90)), ("back", (560, 480), None)):
+        im = trim(Image.open(os.path.join(WORK, f"full_{name}.png")))
+        s2 = min(box[0] / im.width, box[1] / im.height)
+        im = im.resize((int(im.width * s2), int(im.height * s2)), Image.LANCZOS)
+        p2 = pos or (PAGE[0] - im.width - 50, PAGE[1] - im.height - 110)
+        pg.paste(im, p2, im)
+    footer_v2(d, page_no, total_pages)
+    pages.append(pg)
+
+    # inventory
+    cols, cw, ch = 7, 222, 200
+    for start in range(0, len(inv_items), per_inv):
+        page_no += 1
+        pg = Image.new("RGB", PAGE, PAPER)
+        d = ImageDraw.Draw(pg)
+        for k, ((part, color), q) in enumerate(inv_items[start:start + per_inv]):
+            x = 50 + (k % cols) * cw
+            y = 40 + (k // cols) * ch
+            rounded(d, [x, y, x + cw - 14, y + ch - 14], 12, "white", (170, 170, 170), 2)
+            ic = icons[(part, color)].copy()
+            ic.thumbnail((cw - 40, ch - 90))
+            pg.paste(ic, (x + (cw - 14 - ic.width) // 2, y + 12 + (ch - 100 - ic.height)), ic)
+            d.text((x + 12, y + ch - 78), f"{q}x", fill=INK, font=font(26, True))
+            d.text((x + 12, y + ch - 44), f"{BL_ID.get(part, part)} · {color}", fill=(80, 80, 80), font=font(14))
+        footer_v2(d, page_no, total_pages)
+        pages.append(pg)
+    pages[0].save(path, save_all=True, append_images=pages[1:], resolution=150)
+    return len(pages)
 
 
 if __name__ == "__main__":
