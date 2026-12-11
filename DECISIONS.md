@@ -41,3 +41,8 @@ Newest at the bottom. Format: date: decision (why).
 - **His rules now in code:** clone audio exactly as recorded (no normalize/limit/EQ/compression; only a 2 ms click guard at cuts, `declick_ms`); straight CapCut-style split, 10 px feather, default center, moves 35-65% per turn only to show a product; real listener footage (multiple real stretches before ever repeating; repeats get flagged); settings in `clone_settings.json`; QC measures lip-sync, frames, black/frozen, clipping, words, gaps, camera moved, split crossings.
 - Pacing kept at his approved back-to-back (`turn_gap_ms` 0); adjustable.
 - He doesn't need finished videos texted when we revise; delivery = iCloud Drive › TikTok Edits (+ shown in chat).
+
+## 2026-12-11: Izzy Bear desk model (side project)
+- He wanted a detailed brick-built LEGO version of a bear sticker he sent. The sticker is a copyrighted album-art character, so we designed an **original bear** instead (his OK): green varsity jacket with "I", black pants, white/red high-tops.
+- Built by `tools/lego_bear.py` → `projects/lego-bear/` (booklet PDF, BrickLink wanted list, LDraw file). 391 bricks + 16x16 base plate, ~9.2 in tall, checked to be one connected piece.
+- Ordering: BrickLink wanted-list upload → Easy Buy. Prices not checked (BrickLink isn't reachable from the cloud copy).
