@@ -7,6 +7,7 @@ grid into real bricks layer by layer, checks every brick connects, and writes:
   projects/lego-bear/bricklink_wanted_list.xml  upload to BrickLink -> Easy Buy
   projects/lego-bear/parts_list.csv
   projects/lego-bear/preview.png
+Booklet pages come from tools/lego_booklet.py + tools/lego_render.py.
 
 Run: python3 tools/lego_bear.py
 Change the design by editing the SHAPES section and re-running.
@@ -16,11 +17,6 @@ import os
 from collections import defaultdict
 
 import numpy as np
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from matplotlib.backends.backend_pdf import PdfPages
-from matplotlib.patches import Rectangle
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "projects", "lego-bear")
 
@@ -37,9 +33,10 @@ COLORS = {
 }
 
 # ---- bricks: (width, length) -> part number. Length runs along LDraw X. ----
+# Only the five most common LEGO bricks, so every piece is easy to order.
 BRICKS = {
-    (2, 4): "3001", (2, 3): "3002", (2, 2): "3003",
-    (1, 4): "3010", (1, 3): "3622", (1, 2): "3004", (1, 1): "3005",
+    (2, 4): "3001", (2, 2): "3003",
+    (1, 4): "3010", (1, 2): "3004", (1, 1): "3005",
 }
 BASEPLATE = ("91405", "Plate 16 x 16", "Dark Bluish Gray")
 
@@ -314,158 +311,6 @@ def write_parts(bricks, csv_path, xml_path):
     return rows
 
 
-def hexc(c):
-    return COLORS[c][2]
-
-
-def views(col):
-    """Front, side, back pixel views (one pixel = one stud x one brick)."""
-    def proj(axis_order):
-        img = np.ones((LAYERS, N, 3))
-        for k in range(LAYERS):
-            for a in range(N):
-                for b in axis_order:
-                    c = b(a, k)
-                    if c is not None:
-                        h = hexc(c).lstrip("#")
-                        img[LAYERS - 1 - k, a] = [int(h[x:x + 2], 16) / 255 for x in (0, 2, 4)]
-                        break
-        return img
-    front = proj([lambda a, k, j=j: col[a, j, k] for j in range(N)])
-    back = proj([lambda a, k, j=j: col[N - 1 - a, j, k] for j in range(N - 1, -1, -1)])
-    side = proj([lambda a, k, i=i: col[i, a, k] for i in range(N - 1, -1, -1)])  # viewed from the right
-    return front, side, back
-
-
-def draw_3d(ax, col, elev=12, azim=-62):
-    filled = col != None  # noqa: E711
-    fc = np.empty(col.shape, dtype=object)
-    for idx in zip(*np.where(filled)):
-        fc[idx] = hexc(col[idx])
-    # stretch z to real brick proportions by plotting with box aspect
-    xg, yg, zg = np.indices((N + 1, N + 1, LAYERS + 1))
-    ax.voxels(xg, yg, zg * 1.2, filled, facecolors=fc, edgecolor="#00000030", linewidth=0.3)
-    ax.view_init(elev=elev, azim=azim)
-    ax.set_box_aspect((N, N, LAYERS * 1.2))
-    ax.set_axis_off()
-
-
-def booklet(col, bricks, steps, rows, path, prev_path):
-    front, side, back = views(col)
-    aspect = BRICK_H / STUD
-
-    fig = plt.figure(figsize=(11, 8.5))
-    fig.suptitle("Izzy Bear — preview", fontsize=18, weight="bold")
-    ax = fig.add_axes([-0.05, 0.0, 0.33, 0.95], projection="3d"); draw_3d(ax, col); ax.set_title("3D")
-    for n, (img, t) in enumerate([(front, "Front"), (side, "Side"), (back, "Back")]):
-        a = fig.add_axes([0.27 + n * 0.245, 0.05, 0.23, 0.85]); a.imshow(img, aspect=aspect, interpolation="nearest")
-        a.set_title(t); a.axis("off")
-    fig.savefig(prev_path, dpi=130, bbox_inches="tight")
-
-    with PdfPages(path) as pdf:
-        # cover
-        c = plt.figure(figsize=(8.5, 11))
-        c.text(0.5, 0.95, "IZZY BEAR", ha="center", fontsize=34, weight="bold")
-        c.text(0.5, 0.915, "Brick-built desk model · building booklet", ha="center", fontsize=13)
-        a = c.add_axes([0.05, 0.36, 0.9, 0.53], projection="3d"); draw_3d(a, col)
-        for n, (img, t) in enumerate([(front, "Front"), (side, "Side"), (back, "Back")]):
-            a = c.add_axes([0.06 + n * 0.31, 0.06, 0.26, 0.28])
-            a.imshow(img, aspect=aspect, interpolation="nearest"); a.set_title(t); a.axis("off")
-        h_mm = LAYERS * BRICK_H + 3.2
-        c.text(0.5, 0.025, f"{len(bricks) + 1} pieces · about {h_mm / 25.4:.1f} in tall · "
-               f"{N * STUD / 25.4:.1f} x {N * STUD / 25.4:.1f} in base", ha="center", fontsize=11)
-        pdf.savefig(c); plt.close(c)
-
-        # how to read + parts list
-        p = plt.figure(figsize=(8.5, 11)); p.text(0.07, 0.95, "Parts list", fontsize=22, weight="bold")
-        lines = [(BASEPLATE[2], f"{BASEPLATE[1]}  (#{BASEPLATE[0]})", 1)]
-        lines += [(cname, f"Brick {a} x {l}  (#{part})", q) for (part, (a, l), cname), q in rows]
-        y = 0.9
-        for cname, label, q in lines:
-            p.patches.append(Rectangle((0.07, y - 0.008), 0.03, 0.018, transform=p.transFigure,
-                                       facecolor=hexc(cname), edgecolor="black", lw=0.6))
-            p.text(0.12, y, f"{q:>4} ×  {label}  —  {cname}", fontsize=10, va="center", family="monospace")
-            y -= 0.022
-        y -= 0.02
-        tips = ["How to read each step:",
-                "• Each page is one layer, seen from ABOVE. The front of the bear is at the BOTTOM of the page.",
-                "• Columns 1–16 and rows A–P match the 16 x 16 base plate studs (A = front row).",
-                "• Grey dotted squares show the layer underneath, so you can line things up.",
-                "• The label on each brick is its size (e.g. 2x4).",
-                "• 'Attach underneath' boxes: some bricks sit under an overhang (under the chin, the arms).",
-                "   Press each one up under the same row + column of the layer above. Lowest layer last."]
-        for t in tips:
-            p.text(0.07, y, t, fontsize=10); y -= 0.022
-        pdf.savefig(p); plt.close(p)
-
-        letters = "ABCDEFGHIJKLMNOP"
-
-        def plan(ax, k, ids, prev_k=None, highlight=None, title=""):
-            ax.set_xlim(-0.6, N + 0.1); ax.set_ylim(-0.6, N + 0.1); ax.set_aspect("equal")
-            for i in range(N + 1):
-                ax.plot([i, i], [0, N], color="#ddd", lw=0.4); ax.plot([0, N], [i, i], color="#ddd", lw=0.4)
-            for i in range(N):
-                ax.text(i + 0.5, -0.35, str(i + 1), ha="center", fontsize=6)
-                ax.text(-0.35, i + 0.5, letters[i], va="center", fontsize=6)
-            if prev_k is not None and prev_k >= 0:
-                for i in range(N):
-                    for j in range(N):
-                        if col[i, j, prev_k] is not None:
-                            ax.add_patch(Rectangle((i + .1, j + .1), .8, .8, fill=False, ls=":", ec="#999", lw=0.7))
-            for (i, j) in (highlight or []):
-                ax.add_patch(Rectangle((i, j), 1, 1, fill=False, ec="red", lw=1.5))
-            for n in ids:
-                b = bricks[n]
-                ax.add_patch(Rectangle((b["i"] + .04, b["j"] + .04), b["w"] - .08, b["d"] - .08,
-                                       facecolor=hexc(b["color"]), edgecolor="black", lw=0.9))
-                dark = b["color"] in ("Black", "Dark Green", "Reddish Brown", "Red", "Dark Bluish Gray")
-                ax.text(b["i"] + b["w"] / 2, b["j"] + b["d"] / 2, f"{min(b['w'], b['d'])}x{max(b['w'], b['d'])}",
-                        ha="center", va="center", fontsize=8, weight="bold", color="white" if dark else "black")
-            ax.set_title(title, fontsize=10); ax.axis("off")
-
-        step_no = 0
-        for (k, main, hang) in steps:
-            if not main and not hang:
-                continue
-            step_no += 1
-            f = plt.figure(figsize=(8.5, 11))
-            f.text(0.07, 0.95, f"Step {step_no}", fontsize=24, weight="bold")
-            f.text(0.07, 0.925, f"Layer {k + 1} of {LAYERS}  ·  {len(main)} bricks", fontsize=12)
-            # mini side view showing progress
-            mv = f.add_axes([0.8, 0.86, 0.13, 0.12])
-            img = front.copy(); img[: LAYERS - 1 - k] = img[: LAYERS - 1 - k] * 0.25 + 0.75
-            mv.imshow(img, aspect=aspect, interpolation="nearest"); mv.axis("off")
-            mv.set_title("you are here", fontsize=7)
-            hang_layers = sorted({bricks[n]["layer"] for n in hang})
-            if hang:
-                ax = f.add_axes([0.06, 0.42, 0.88, 0.43])
-            else:
-                ax = f.add_axes([0.06, 0.08, 0.88, 0.76])
-            plan(ax, k, main, prev_k=k - 1, title="Place these (front of the bear is at the bottom)")
-            # count for this page
-            t = defaultdict(int)
-            for n in main:
-                part, (a, l) = part_of(bricks[n]); t[(bricks[n]["color"], f"{a}x{l}")] += 1
-            items = [f"{q}× {s} {c}" for (c, s), q in sorted(t.items())]
-            for r in range(0, len(items), 5):
-                f.text(0.07, 0.905 - 0.014 * (r // 5), "    ".join(items[r:r + 5]), fontsize=7, color="#333")
-            if hang:
-                f.text(0.07, 0.385, "Then attach underneath: press each brick up under the same row + column "
-                       "of the layer above (lowest layer last).", fontsize=9, weight="bold")
-                w = 0.88 / max(1, len(hang_layers))
-                for m, hk in enumerate(hang_layers):
-                    ids = [n for n in hang if bricks[n]["layer"] == hk]
-                    hl = set()
-                    for n in ids:
-                        b = bricks[n]
-                        for i in range(b["i"], b["i"] + b["w"]):
-                            for j in range(b["j"], b["j"] + b["d"]):
-                                hl.add((i, j))
-                    a2 = f.add_axes([0.06 + m * w, 0.04, w - 0.01, 0.33])
-                    plan(a2, hk, ids, highlight=None, title=f"layer {hk + 1}")
-            pdf.savefig(f); plt.close(f)
-
-
 def main():
     os.makedirs(OUT, exist_ok=True)
     col = design()
@@ -482,8 +327,18 @@ def main():
     rows = write_parts(bricks, os.path.join(OUT, "parts_list.csv"),
                        os.path.join(OUT, "bricklink_wanted_list.xml"))
     write_ldraw(bricks, steps, os.path.join(OUT, "izzy_bear.ldr"))
-    booklet(col, bricks, steps, rows, os.path.join(OUT, "izzy_bear_booklet.pdf"),
-            os.path.join(OUT, "preview.png"))
+    import lego_booklet
+    import lego_render
+    bl = [dict(i=b["i"], j=b["j"], k=b["layer"], w=b["w"], d=b["d"], color=b["color"]) for b in bricks]
+    colors = {c: v[2] for c, v in COLORS.items()}
+    inv = [(BASEPLATE[0], 16, 16, BASEPLATE[2], 1)]
+    inv += [(part, l, a, c, q) for (part, (a, l), c), q in rows]
+    pages = lego_booklet.build(bl, steps, colors, (N, N, BASEPLATE[2]), "IZZY BEAR",
+                               "Build your own desk bear", inv,
+                               os.path.join(OUT, "izzy_bear_booklet.pdf"), n=N)
+    img, _, _ = lego_render.render(bl, colors, size=(900, 1100), base=(N, N, BASEPLATE[2]))
+    lego_booklet.flatten(lego_render.crop(img)).save(os.path.join(OUT, "preview.png"))
+    print(f"booklet pages: {pages}")
     hanging = sum(len(h) for _, _, h in steps)
     print(f"bricks: {len(bricks)} (+1 base plate)")
     print(f"connected pieces (should be 1): {len(comps)}  sizes: {sorted(map(len, comps), reverse=True)[:5]}")
