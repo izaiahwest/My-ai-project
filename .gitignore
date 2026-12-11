@@ -9,3 +9,4 @@ final/*.mov
 .tmp/
 __pycache__/
 !*/.gitkeep
+projects/lego-house/_render/

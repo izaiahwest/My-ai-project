@@ -46,3 +46,10 @@ Newest at the bottom. Format: date: decision (why).
 - He wanted a detailed brick-built LEGO version of a bear sticker he sent. The sticker is a copyrighted album-art character, so we designed an **original bear** instead (his OK): green varsity jacket with "I", black pants, white/red high-tops.
 - Built by `tools/lego_bear.py` → `projects/lego-bear/` (booklet PDF, BrickLink wanted list, LDraw file). 391 bricks + 16x16 base plate, ~9.2 in tall, checked to be one connected piece.
 - Ordering: BrickLink wanted-list upload → Easy Buy. Prices not checked (BrickLink isn't reachable from the cloud copy).
+
+## 2026-12-11: LEGO model of Izzy's house
+- He asked for a LEGO model of his own house (Redfin photos), house only, with no yard or tree, and booklet pages that look like a real LEGO manual with real part detail.
+- Switched from hand-drawn bricks to **LeoCAD + the official LDraw parts library** (Ubuntu packages), so every picture shows real parts: studs, hollow undersides, slopes, window frames and glass, doors.
+- Model: 514 pieces, ~10 x 8 x 9 in. Walls 1 stud thick on two layers of plates. Roof made of 45° slopes, with hidden dark-gray supports under the valleys (shown as "build first" boxes).
+- Booklet: 63 steps of ≤10 pieces, a blue parts box per step, yellow sub-build boxes, inventory at the back. No new-part highlighting, like real LEGO manuals.
+- Part/color availability still unchecked: the Rebrickable download needs his approval.
