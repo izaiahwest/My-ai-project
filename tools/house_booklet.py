@@ -15,7 +15,8 @@ from collections import Counter, defaultdict
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(__file__))
-import house_model as H  # noqa: E402
+import importlib  # noqa: E402
+H = importlib.import_module(os.environ.get("HOUSE_MODEL", "house_model"))
 import ldraw_geom as G   # noqa: E402
 
 OUT = os.path.abspath(H.OUT)
@@ -26,9 +27,10 @@ SUB_BG = (255, 248, 222)
 SUB_EDGE = (214, 190, 120)
 FONT_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-MAX_PER_STEP = 10
+MAX_PER_STEP = getattr(H, "MAX_PER_STEP", 10)
 CAM = ("30", "-35")
 BL_ID = {"3040b": "3040", "3044b": "3044", "3048b": "3048", "60616a": "60616", "3062b": "3062b"}
+BL_ID.update(getattr(H, "BUY_AS", {}))
 
 
 def font(sz, b=False):
@@ -57,10 +59,11 @@ def units_and_steps(m):
         ns = by_layer[lk]
 
         def ang(n):
-            cs = m.pieces[n]["cells"]
+            cs = m.pieces[n]["cells"] or m.pieces[n]["foot"]
             ci = sum(c[0] for c in cs) / len(cs)
             cj = sum(c[1] for c in cs) / len(cs)
-            return (math.atan2(cj - 10, ci - 16) + math.pi * 0.75) % (2 * math.pi)
+            c0 = getattr(H, "CENTER", (16, 10))
+            return (math.atan2(cj - c0[1], ci - c0[0]) + math.pi * 0.75) % (2 * math.pi)
         ns.sort(key=ang)
         total = sum(1 + len(attached[n]) for n in ns)
         target = total / math.ceil(total / MAX_PER_STEP)
@@ -76,9 +79,11 @@ def units_and_steps(m):
 
 
 # ------------------------------------------------------------------ rendering
-def leocad(ldr, png, w, h, angles=CAM, extra=()):
+def leocad(ldr, png, w, h, angles=CAM, extra=(), lw=None):
+    if os.environ.get("REUSE") and (os.path.exists(png) or os.path.exists(png.replace("step.png", "step01.png"))):
+        return                      # REUSE=1: keep earlier renders, only rebuild the pages
     cmd = ["xvfb-run", "-a", "-s", "-screen 0 2000x1600x24", "leocad", "-l", G.LIB, "-i", png,
-           "-w", str(w), "-h", str(h), "-ss", "6", "--aa-samples", "8", "--line-width", "2",
+           "-w", str(w), "-h", str(h), "-ss", "6", "--aa-samples", "8", "--line-width", str(lw or 2),
            *(["--camera-angles", angles[0], angles[1]] if angles else []), "--orthographic", *extra, ldr]
     subprocess.run(cmd, check=True, capture_output=True)
 
@@ -111,9 +116,13 @@ def trim(img, pad=6):
     return img
 
 
+CAMERA = [str(v) for v in (*getattr(H, "CAM_POS", (-1668, -1765, -2636)), *getattr(H, "CAM_TGT", (320, -265, 200)))]
+
+
 def render_all(m, steps, attached):
-    shutil.rmtree(WORK, ignore_errors=True)
-    os.makedirs(WORK)
+    if not os.environ.get("REUSE"):
+        shutil.rmtree(WORK, ignore_errors=True)
+    os.makedirs(WORK, exist_ok=True)
     # cumulative steps
     lines = ["0 Izzy's House", "0 Name: house.ldr", "0 Author: tools/house_booklet.py", ""]
     for st in steps:
@@ -124,10 +133,11 @@ def render_all(m, steps, attached):
         lines.append("0 STEP")
     open(os.path.join(OUT, "house.ldr"), "w").write("\n".join(lines) + "\n")
     # one fixed camera for every step, so the house never jumps around and new parts can be found
-    leocad(os.path.join(OUT, "house.ldr"), os.path.join(WORK, "step.png"), 1500, 1500, None,
-           extra=("--fov", "20", "--camera-position-ldraw", "-1668", "-1765", "-2636", "320", "-265", "200",
-                  "0", "-1", "0", "-f", "1", "-t", str(len(steps))))
-    shots = sorted(glob.glob(os.path.join(WORK, "step*.png")))
+    SR = getattr(H, "STEP_RES", 1500)
+    leocad(os.path.join(OUT, "house.ldr"), os.path.join(WORK, "step.png"), SR, SR, None, lw=getattr(H, "LINE_WIDTH", 2),
+           extra=("--fov", "20", "--camera-position-ldraw", *CAMERA, "0", "-1", "0", "-f", "1", "-t", str(len(steps))))
+    shots = sorted(glob.glob(os.path.join(WORK, "step*.png")),
+                   key=lambda f: int("".join(ch for ch in os.path.basename(f) if ch.isdigit())))
     assert len(shots) == len(steps), (len(shots), len(steps))
     # full model views
     for name, ang in (("front", ("28", "-35")), ("back", ("25", "145"))):
@@ -332,15 +342,27 @@ def build_pdf(m, steps, attached, shots, icons, subs, path):
     return len(pages)
 
 
+def availability(part, color):
+    """(rebrickable id, n sets, last year, element ids) from the Rebrickable dump, or None."""
+    try:
+        import part_check
+        return part_check.lookup(part, str(H.COLORS[color][0]))
+    except Exception:
+        return None
+
+
 def write_lists(m):
     inv = Counter((p["part"], p["color"]) for p in m.pieces)
     rows = sorted(inv.items(), key=lambda kv: (kv[0][1], kv[0][0]))
     import csv
     with open(os.path.join(OUT, "parts_list.csv"), "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["Part #", "Part", "Color", "Qty", "BrickLink part", "BrickLink color id"])
+        w.writerow(["Part #", "Part", "Color", "Qty", "BrickLink part", "BrickLink color id",
+                    "LEGO sets it came in (Rebrickable)", "Last year made", "LEGO element ID"])
         for (part, color), q in rows:
-            w.writerow([part, G.title(part + ".dat"), color, q, BL_ID.get(part, part), H.COLORS[color][1]])
+            av = availability(BL_ID.get(part, part) if part in getattr(H, "BUY_AS", {}) else part, color)
+            w.writerow([part, G.title(part + ".dat"), color, q, BL_ID.get(part, part), H.COLORS[color][1],
+                        *(av[1:3] if av else ("not found", "")), (av[3][-1] if av and av[3] else "")])
     items = [f"  <ITEM><ITEMTYPE>P</ITEMTYPE><ITEMID>{BL_ID.get(part, part)}</ITEMID>"
              f"<COLOR>{H.COLORS[color][1]}</COLOR><MINQTY>{q}</MINQTY></ITEM>" for (part, color), q in rows]
     open(os.path.join(OUT, "bricklink_wanted_list.xml"), "w").write("<INVENTORY>\n" + "\n".join(items) + "\n</INVENTORY>\n")
@@ -349,7 +371,7 @@ def write_lists(m):
 
 def main():
     m, left, _ = H.build()
-    probs, comps = H.check(m)
+    probs, comps = H.check(m)[:2]
     assert not left and not probs and comps == 1, (left, probs, comps)
     steps, attached = units_and_steps(m)
     # every piece appears exactly once
@@ -565,24 +587,25 @@ def build_pdf_v2(m, steps, attached, shots, icons, subs, path):
     crop = (max(0, nz[1].min() - 20), max(0, nz[0].min() - 20), nz[1].max() + 20, nz[0].max() + 20)
     imgs = [on_white(Image.open(s)).crop(crop) for s in shots]
 
-    PANEL_W = PAGE[0] // 2
-    model_box = (PANEL_W - 70, 720)
+    per = getattr(H, "STEPS_PER_PAGE", 2)
+    PANEL_W = PAGE[0] // per
+    model_box = (PANEL_W - 70, 720 if per == 2 else 830)
     sc = min(model_box[0] / imgs[0].width, model_box[1] / imgs[0].height)
 
-    n_step_pages = math.ceil(len(steps) / 2)
+    n_step_pages = math.ceil(len(steps) / per)
     inv_items = sorted(Counter((p["part"], p["color"]) for p in m.pieces).items(), key=lambda kv: (kv[0][1], kv[0][0]))
     per_inv = 7 * 5
     total_pages = 1 + n_step_pages + 1 + math.ceil(len(inv_items) / per_inv)
     pages = [cover_v3(m)]
     page_no = 1
 
-    for pstart in range(0, len(steps), 2):
+    for pstart in range(0, len(steps), per):
         page_no += 1
         pg = Image.new("RGB", PAGE, PAPER)
         d = ImageDraw.Draw(pg)
-        if pstart + 1 < len(steps):
+        if per == 2 and pstart + 1 < len(steps):
             d.line([PANEL_W, 40, PANEL_W, PAGE[1] - 90], fill=(120, 120, 120), width=2)
-        for slot, s in enumerate(range(pstart, min(pstart + 2, len(steps)))):
+        for slot, s in enumerate(range(pstart, min(pstart + per, len(steps)))):
             st = steps[s]
             ox = slot * PANEL_W
             loose, subs_here, sub_parts = Counter(), Counter(), {}
@@ -603,8 +626,16 @@ def build_pdf_v2(m, steps, attached, shots, icons, subs, path):
             white = (arr > 246).all(2)
             arr[white] = PAPER
             pg.paste(Image.fromarray(arr), (mx, my))
-            # red arrows at new parts
+            # red arrows at new parts (+ a thin outline around them on big models)
             prev = imgs[s - 1] if s > 0 else None
+            if prev is not None and getattr(H, "HIGHLIGHT", False):
+                from PIL import ImageChops, ImageFilter
+                a = np.asarray(prev.resize(img.size, Image.LANCZOS), dtype=np.int16)
+                b = np.asarray(img, dtype=np.int16)
+                mk = Image.fromarray(((np.abs(a - b).sum(2) > 70) * 255).astype("uint8"))
+                mk = mk.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(5))
+                ring = ImageChops.subtract(mk.filter(ImageFilter.MaxFilter(7)), mk)
+                pg.paste((255, 176, 0), (mx, my), ring)
             if prev is not None:
                 for (cx, cy, top) in diff_targets(prev, imgs[s]):
                     tip = (mx + cx * sc, my + (top + (cy - top) * 0.35) * sc)
@@ -695,8 +726,9 @@ def cover_v3(m):
     d.text((193, 130), "IZZY", fill="white", font=font(86, True), anchor="mm", stroke_width=6,
            stroke_fill=(70, 10, 10))
     d.text((193, 212), "BRICKWORKS", fill=(255, 222, 70), font=font(27, True), anchor="mm")
-    shadow_text((372, 112), "MY HOUSE", font(124, True), "white", (18, 42, 96), 10)
-    shadow_text((380, 214), "No. 0001  ·  Brick-built model", font(34, True), "white", (18, 42, 96), 4)
+    shadow_text((372, 112), getattr(H, "TITLE", "MY HOUSE"), font(124, True), "white", (18, 42, 96), 10)
+    shadow_text((380, 214), f"{getattr(H, 'SET_NO', 'No. 0001')}  ·  {getattr(H, 'SUBTITLE', 'Brick-built model')}",
+                font(34, True), "white", (18, 42, 96), 4)
     # piece count tag
     lay = Image.new("RGBA", PAGE, (0, 0, 0, 0))
     ImageDraw.Draw(lay).rounded_rectangle([66, Hh - 158, 346, Hh - 56], radius=20, fill=(0, 0, 0, 130))

@@ -10,3 +10,5 @@ final/*.mov
 __pycache__/
 !*/.gitkeep
 projects/lego-house/_render/
+.cache/
+projects/lego-house-2/_render/
