@@ -1,0 +1,77 @@
+<title>Dec 15 Buy List</title>
+<meta name="claude:search" content="A phone-friendly buy list of products to order and promote, each with its TikTok Shop link, Amazon link where needed, price, commission and why it was picked. Grouped into Dollar Shave Club items, the Amazon order, and extra desk and car ideas. Like a shopping checklist for a TikTok Shop affiliate.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--muted:light-dark(#566270,#a3adb8);--line:light-dark(#e3e7eb,#262d35);--card:light-dark(#f6f8fa,#171d23);--hi:#ffd84a;--hi-ink:#101418;--link:light-dark(#0b57d0,#8ab4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{max-width:760px;margin:0 auto;padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(32px,6vw,44px);line-height:1.05;margin:0 0 10px;font-weight:800}
+h2{font-size:20px;margin:36px 0 4px;font-weight:800}
+.sub{color:var(--muted);margin:0 0 6px}
+.todo{background:var(--hi);color:var(--hi-ink);border-radius:12px;padding:14px 16px;margin:18px 0 0}
+.todo b{display:block;margin-bottom:4px}
+.todo ol{margin:0;padding-left:1.2em}
+.list{display:grid;gap:10px;margin-top:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.item.top{border:2px solid var(--hi)}
+.name{font-weight:800;font-size:17px;margin:0}
+.nums{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0;font-size:14px;color:var(--muted)}
+.nums strong{color:var(--ink)}
+.why{margin:6px 0 10px;font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);color:var(--link);font-weight:700;text-decoration:none;font-size:15px}
+.links a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.note{font-size:14px;color:var(--muted);margin:8px 0 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 8px;background:var(--hi);color:var(--hi-ink);margin-left:6px;vertical-align:2px}
+.foot{color:var(--muted);font-size:13px;margin-top:32px}
+</style>
+<div class="band">
+  <h1>Dec 15 Buy List</h1>
+  <p class="sub">Numbers from FastMoss through Dec 14. $/sale = TikTok price × commission.</p>
+  <div class="todo"><b>When your TikTok is back</b><ol>
+    <li>Request a free sample of the DSC razor in Affiliate Center. If you're not approved within a day, buy it on TikTok Shop. Amazon doesn't ship it until Jan 11.</li>
+    <li>Order the Rhino gauge + Chemical Guys kit on <b>your own</b> Amazon account (over $50 together).</li>
+    <li>Check Trybe for Rhino USA.</li>
+  </ol></div>
+
+  <h2>Dollar Shave Club</h2>
+  <p class="sub">The same razor is in all three listings. Film once, tag all three.</p>
+  <div class="list" id="dsc"></div>
+
+  <h2>Amazon order (for the $50)</h2>
+  <p class="sub">Check delivery dates before you order. I can't see them from here.</p>
+  <div class="list" id="amz"></div>
+
+  <h2>More ideas (desk or car)</h2>
+  <div class="list" id="more"></div>
+
+  <p class="foot">Prices change. Check the TikTok listing before you film.</p>
+</div>
+<script>
+{
+const T=id=>'https://www.tiktok.com/shop/pdp/'+id;
+const groups={
+dsc:[
+ {top:1,name:'For Your Face Electric Razor',tag:'Top pick',nums:['$35','22%','<strong>~$7.70/sale</strong>','19,966 sold this week','846 creators','55% of sales from brand ads'],why:'Exploding: 5,758 sold on Dec 13 alone. Film a stubble before/after in the car or at your desk. One side trims, one side finishes.',links:[['TikTok listing',T('1732390326436860007')],['Amazon (ships Jan 11)','https://www.amazon.com/Dollar-Shave-Club-Convenient-Trimmer/dp/B0GV191F79']]},
+ {name:'Face Grooming Bundle (razor + nose/ear trimmer)',nums:['$52.50','22%','<strong>~$11.55/sale</strong>','1,457 this week','38 creators'],why:'Same razor, bigger commission, almost no creators. Most of its sales come from people searching TikTok Shop, so videos for it are untested.',links:[['TikTok listing',T('1732432778853060711')]],note:'Not sold on Amazon as a bundle.'},
+ {name:'Face Shaving Bundle (razor + post-shave cream)',nums:['$41.20','22%','<strong>~$9.06/sale</strong>','3,466 this week','186 creators'],why:'Third listing for the same footage.',links:[['TikTok listing',T('1732432779170058343')]]}
+],
+amz:[
+ {top:1,name:'Rhino USA Digital Tire Pressure Gauge (250 PSI)',nums:['$33.90 on TikTok','10%','<strong>~$3.39/sale</strong>','953 this week','148 creators'],why:'Clip it on, the number pops up, air it up. Easy in the car all winter. The brand may be on Trybe too.',links:[['Amazon',"https://www.amazon.com/Rhino-USA-Digital-Pressure-Ergonomic/dp/B075ZG45LZ"],['TikTok listing',T('1729945612729946196')]],note:'Rhino has several versions on Amazon (100, 200, 250 PSI, with or without inflator). Get the one that matches the TikTok listing.'},
+ {name:'Chemical Guys Interior Cleaning Kit',nums:['$49.40 on TikTok','10%','<strong>~$4.94/sale</strong>','695 this week','473 creators'],why:'Before/after of your own car interior. Sells all year.',links:[['Amazon (10-piece kit)','https://www.amazon.com/Chemical-Guys-Interior-Microfiber-Detailing/dp/B0GR1RJG7Z'],['TikTok listing',T('1732626764446995068')]],note:'The exact TikTok kit is out of stock on Amazon. This is the closest Chemical Guys kit, so make sure it looks close enough before promoting.'}
+],
+more:[
+ {name:'Sony DualSense PS5 Controller (Galactic Purple)',nums:['$54.99','13%','<strong>~$7.15/sale</strong>','1,622 this week','45 creators'],why:'A desk product with almost no creators. Unbox it and show the color under your desk light. Sold through Best Buy\'s TikTok shop.',links:[['TikTok listing',T('1732878538148582205')],['Amazon search','https://www.amazon.com/s?k=DualSense+Galactic+Purple']]},
+ {name:'The 2027 Big A** Planner',nums:['$35–40','20%','<strong>~$7–8/sale</strong>','1,136 this week','445 yesterday','163 creators'],why:'New Year is about 2 weeks away, the best time of year for planners. Flip through it at your desk.',links:[['TikTok listing',T('1731549984452743432')],['Amazon search','https://www.amazon.com/s?k=big+ass+planner+2027']],note:'Not confirmed on Amazon. The Big A** Calendar ($50, 20%, 508 creators) is the same brand: '+'<a href="'+T('1731549983165485320')+'">calendar listing</a>.'},
+ {name:'High Camp Parkside Flask 750 (wine flask)',nums:['$109.60','16%','<strong>~$17.54/sale</strong>','2,540 this week','693 creators','73% of sales from brand ads'],why:'Holds a whole bottle, and two cups click on and off with magnets. A satisfying desk demo and the best payout here.',links:[['TikTok listing',T('1732425273621975052')]],note:'Not found on Amazon. Buy it on TikTok or request a sample.'},
+ {name:'Cord Daddy Cable Organizer',nums:['$26.70','14.5%','<strong>~$3.87/sale</strong>','3,534 this week','562 creators'],why:'Messy desk cords go into a clear case. Easy before/after at your new desk.',links:[['TikTok listing',T('1732656281863885072')],['Amazon search','https://www.amazon.com/s?k=Cord+Daddy+cable+organizer']]}
+]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+for(const k in groups){
+ document.getElementById(k).innerHTML=groups[k].map(i=>`<div class="item${i.top?' top':''}"><p class="name">${esc(i.name)}${i.tag?`<span class="tag">${esc(i.tag)}</span>`:''}</p><div class="nums">${i.nums.map(n=>`<span>${n}</span>`).join('')}</div><p class="why">${esc(i.why)}</p><div class="links">${i.links.map(([t,u])=>`<a href="${u}">${esc(t)}</a>`).join('')}</div>${i.note?`<p class="note">${i.note}</p>`:''}</div>`).join('');
+}
+}
+</script>
