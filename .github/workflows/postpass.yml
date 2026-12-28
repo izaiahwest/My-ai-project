@@ -51,7 +51,7 @@ jobs:
           for t in post open rules brief; do
             if [ $t = open ]; then export SIMCTL_CHILD_OPEN=1; else unset SIMCTL_CHILD_OPEN; fi
             SIMCTL_CHILD_TAB=${t/open/post} xcrun simctl launch --terminate-running-process "$id" com.izaiahwest.postpass -demo
-            sleep 12
+            sleep 35
             xcrun simctl io "$id" screenshot $t.png
             sips -s format jpeg -s formatOptions 60 -Z 900 $t.png --out $t.jpg >/dev/null
             echo "SHOT $t $(base64 -i $t.jpg | tr -d '\n')"

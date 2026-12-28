@@ -47,7 +47,7 @@ final class Model: ObservableObject {
     func refresh() {
         engine = Shared.engine // the Shortcuts action may have changed it
         if Model.demo {
-            if ProcessInfo.processInfo.environment["OPEN"] != nil { try? engine.startPass(videoID: "demo", now: .now.addingTimeInterval(-70)) }
+            if ProcessInfo.processInfo.environment["OPEN"] != nil { try? engine.startPass(videoID: "demo", now: .now.addingTimeInterval(-10)) }
             return
         }
         authorized = AuthorizationCenter.shared.authorizationStatus == .approved
