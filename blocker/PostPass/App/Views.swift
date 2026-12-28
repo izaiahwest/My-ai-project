@@ -123,6 +123,9 @@ struct PassView: View {
                     }
                     Button("I posted, lock it") { model.finishPass() }.buttonStyle(QuietButton())
                 } else {
+                    if model.engine.canGoBack(now: context.date) {
+                        Button("Not done? Go back once") { model.goBack() }.buttonStyle(QuietButton()).padding(.bottom, 12)
+                    }
                     PhotosPicker(selection: $item, matching: .videos, preferredItemEncoding: .current) {
                         Text(loading ? "Checking your video" : "Choose new video")
                     }.buttonStyle(MainButton()).disabled(loading)
@@ -228,6 +231,10 @@ struct RulesView: View {
                     KeyField(text: $pin)
                     Button("Open for \(Engine.earlyUnlockMinutes) minutes") { model.unlock(pin: pin); pin = "" }.buttonStyle(QuietButton()).disabled(pin.isEmpty)
                 }
+            }
+            Card {
+                Text("Lock when I leave").font(.system(size: 20, weight: .medium))
+                Text("In Shortcuts: Automation, App, TikTok, Is Closed, Run Immediately. Then add the action “Lock TikTok now”.").foregroundStyle(Look.soft)
             }
             Card {
                 Text("Locked apps").font(.system(size: 20, weight: .medium))

@@ -17,3 +17,21 @@ About 5 minutes, with your key holder next to you. **They type every passcode. Y
 - In an emergency, your key holder types the passcode.
 
 Sources: Apple 102677 (passcode recovery), Apple 108806 (Screen Time), Apple Community threads. Not yet tested on Izaiah's phone.
+
+---
+# Add-on, also free: leave TikTok and it locks again
+Uses **Foqos** (free iPhone app) plus iPhone's **Shortcuts** app. Checked by reading Foqos's public code (its App Store version may differ), **not yet tried on a phone**.
+
+**In Foqos**
+1. New profile, only TikTok in it.
+2. Strategy: the QR code one that you start by hand. Set one code as the only one that can stop it. Your key holder keeps that code.
+3. Breaks **on**, multiple breaks **on**, 20 minutes total.
+4. Schedule it every day. Break time counts per session, so a new session each day refills it.
+
+**In Shortcuts > Automation** (both set to Run Immediately)
+1. App > TikTok > **Is Closed** > add **End Foqos Break**.
+2. App > TikTok > **Is Opened** > add **Wait 120 seconds**, then **End Foqos Break**.
+
+**To post:** start a break in Foqos, post, swipe out. TikTok locks when you leave, or after 2 minutes if you don't.
+
+**Weak spots:** you could delete the automations, or use the 20 minutes without a new video. Apple's own limit with the key holder's passcode stays on as the wall.

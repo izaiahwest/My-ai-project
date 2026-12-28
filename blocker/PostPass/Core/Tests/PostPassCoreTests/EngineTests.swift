@@ -42,6 +42,25 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(e.secondsLeft(now: after(61), calendar: cal), 1740)
         e.endVisit(now: after(9999)); XCTAssertEqual(e.secondsLeft(now: after(9999), calendar: cal), 1740)
     }
+    func testLeavingLocksAndAllowsOneReturn() throws {
+        var e = Engine(); e.leftTikTok(now: t0); XCTAssertFalse(e.canGoBack(now: t0))
+        try e.startPass(videoID: "a", now: t0, calendar: cal)
+        e.leftTikTok(now: after(30)); XCTAssertFalse(e.isOpen(now: after(30)))
+        XCTAssertTrue(e.canGoBack(now: after(40))); XCTAssertFalse(e.canGoBack(now: after(120)))
+        try e.goBack(now: after(50), calendar: cal)
+        XCTAssertTrue(e.isOpen(now: after(119))); XCTAssertFalse(e.isOpen(now: after(120))) // no extra time
+        e.leftTikTok(now: after(60)); XCTAssertFalse(e.canGoBack(now: after(61)))
+        assertThrows(.tooLateToGoBack) { try e.goBack(now: after(61), calendar: cal) }
+        XCTAssertEqual(e.secondsLeft(now: after(61), calendar: cal), 1760)
+        try e.startPass(videoID: "b", now: after(200), calendar: cal)
+        e.leftTikTok(now: after(210)); XCTAssertTrue(e.canGoBack(now: after(211))) // fresh pass, fresh return
+    }
+    func testNoReturnAfterEmergencyOrPressingDone() throws {
+        var e = Engine(); try e.useEmergency(now: t0); e.leftTikTok(now: after(10))
+        XCTAssertFalse(e.canGoBack(now: after(11)))
+        try e.startPass(videoID: "a", now: after(20), calendar: cal); e.endVisit(now: after(30))
+        XCTAssertFalse(e.canGoBack(now: after(31)))
+    }
     func testSealBlocksLoosening() throws {
         var e = Engine(); try e.change(to: Rules(passMinutes: 5), now: t0)
         try e.seal(days: 7, now: after(10)); let end = after(10 + 7 * 86400)

@@ -41,12 +41,17 @@
 - **Daily TikTok limit in minutes** (30 to start), split into passes (2 min). Locking early gives unused time back.
 - **One new video = one pass.** Refused: reused (even trimmed or re-exported), older than 7 days, saved from TikTok with a watermark, still image, sideways, under 6 s. New words in the same spot still count as new. Gap: someone else's video with no watermark and no date.
 - **Send to TikTok:** hands the video over through the share sheet, to skip the feed.
+- **Leave TikTok and it locks:** a "Lock TikTok now" action that an iPhone automation runs when TikTok closes. One "Not done? Go back" per pass, with no extra time.
 - **Seal:** 7, 30 or 90 days. Nothing gets looser until it ends. It can be made longer, never shorter.
 - **2 emergency unlocks**, 10 min each. A used one comes back after 30 days.
 - **Key holder** (optional), only at setup, so you can't hand yourself a key later.
 - Trend Brief: 5 real videos from 2026-12-28, max 10. No links, because links open the feed. Not automatic yet.
 - **Not yet run on a real iPhone.** Needs the paid Apple account, which he doesn't want yet.
 - Free lock for now: LOCK-TODAY.md.
+
+## Next: know the moment he's done posting
+- TikTok's official share kit for iPhone apps (free, needs a TikTok developer sign-up) reports back to the app that sent the video after sharing finishes. Post Pass could lock right then.
+- To check: whether it reports back if he stays in TikTok, and whether Shop product links can still be added in that flow.
 
 ## Check on his iPhone
 - [ ] TikTok re-locks on time with Post Pass closed, and after a restart.

@@ -51,3 +51,4 @@ Newest at the bottom. Format: date: decision (why).
 - 2026-12-28: The core promise in his words: "post real quick, but not the ability to just continue scrolling." He wants to be interviewed to shape it for TikTok Shop affiliates.
 - 2026-12-28: From his interview: Post Pass defaults now **2 min per video, 30 min a day, 2 emergencies of 10 min**. Post Pass's edge over Brick: it always locks itself again. Key holder = his girlfriend or family.
 - 2026-12-28: FastMoss plan is cancelled and expired 2026-12-23 (0 credits). Trend Brief uses public TikTok pages plus Whisper instead, free.
+- 2026-12-28: The lock stays the main product (he corrected a pivot to a trends tool): posting has to happen on the phone because that's where product links are easiest, and he wants it to lock the moment he's done. Built lock-on-leave.

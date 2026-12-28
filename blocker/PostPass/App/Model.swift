@@ -45,13 +45,14 @@ final class Model: ObservableObject {
     }
 
     func refresh() {
+        engine = Shared.engine // the Shortcuts action may have changed it
         if Model.demo {
             if ProcessInfo.processInfo.environment["OPEN"] != nil { try? engine.startPass(videoID: "demo", now: .now.addingTimeInterval(-70)) }
             return
         }
         authorized = AuthorizationCenter.shared.authorizationStatus == .approved
         attempt { try $0.tick(now: .now) }
-        if ready, !engine.isOpen(now: .now) { Lock.close(); dropVideo() }
+        if ready, !engine.isOpen(now: .now) { Lock.close(); if !engine.canGoBack(now: .now) { dropVideo() } }
     }
 
     func authorize() async {
@@ -85,6 +86,7 @@ final class Model: ObservableObject {
     func change(to rules: Rules) { attempt { try $0.change(to: rules, now: .now) } }
     func unlock(pin: String) { open { try $0.unlockWithKey(hash: Shared.hash(pin), now: .now) } }
     func useEmergency() { open { try $0.useEmergency(now: .now) } }
+    func goBack() { open { try $0.goBack(now: .now) } }
     func finishPass() { attempt { $0.endVisit(now: .now) }; Lock.close(); dropVideo() }
 
     private func dropVideo() {
@@ -180,6 +182,7 @@ final class Model: ObservableObject {
         case .videoAlreadyUsed: return "You already used that video. Pick a new one."
         case .dailyLimitReached: return "That's your TikTok time for today. Back tomorrow."
         case .clockMovedBack: return "The phone's clock went backwards. Set it back to automatic."
+        case .tooLateToGoBack: return "That pass is over. Pick a new video."
         case .noKey: return "No key is set."
         case .wrongKey: return "Wrong key."
         case .tooManyTries(let d): return "Too many tries. Try again \(time(d))."

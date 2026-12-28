@@ -15,7 +15,7 @@ public struct Rules: Codable, Equatable, Sendable {
 
 public enum PassError: Error, Equatable {
     case alreadyOpen, videoAlreadyUsed, dailyLimitReached, clockMovedBack
-    case noKey, wrongKey, tooManyTries(until: Date)
+    case tooLateToGoBack, noKey, wrongKey, tooManyTries(until: Date)
     case sealed(until: Date), noEmergencies(next: Date)
 }
 
@@ -41,6 +41,7 @@ public struct Engine: Codable, Equatable, Sendable {
     private var wrongTries = 0
     private var lockedOutUntil: Date?
     private var lastSeen: Date?
+    private var goBackUntil: Date?
 
     public init() {}
 
@@ -83,12 +84,35 @@ public struct Engine: Codable, Equatable, Sendable {
         let left = secondsLeft(now: now, calendar: calendar)
         guard left >= 60 else { throw PassError.dailyLimitReached }
         usedVideos.insert(videoID)
+        goBackUntil = nil
         visits.append(Visit(start: now, end: now.addingTimeInterval(min(left, Double(rules.passMinutes) * 60)), isPass: true))
     }
 
     public mutating func endVisit(now: Date) {
         guard isOpen(now: now), let last = visits.indices.last else { return }
         visits[last].end = max(visits[last].start, now)
+    }
+
+    /// You left TikTok, so lock it. If you left mid-post (to copy a link, say), you can go back
+    /// once with the time that pass had left. Does nothing when TikTok is already locked.
+    public mutating func leftTikTok(now: Date) {
+        guard isOpen(now: now), let last = visits.last else { return }
+        let canGoBack = last.isPass && goBackUntil == nil
+        endVisit(now: now)
+        goBackUntil = canGoBack ? last.end : .distantPast
+    }
+
+    public func canGoBack(now: Date) -> Bool {
+        guard let goBackUntil, !isOpen(now: now) else { return false }
+        return now < goBackUntil
+    }
+
+    public mutating func goBack(now: Date, calendar: Calendar = .current) throws {
+        try tick(now: now)
+        guard canGoBack(now: now), let end = goBackUntil else { throw PassError.tooLateToGoBack }
+        let left = secondsLeft(now: now, calendar: calendar)
+        guard left > 0 else { throw PassError.dailyLimitReached }
+        visits.append(Visit(start: now, end: min(end, now.addingTimeInterval(left)), isPass: true))
     }
 
     private mutating func openEarly(now: Date) {
