@@ -14,8 +14,8 @@ final class EngineTests: XCTestCase {
     }
     func testPassOpensThenLocks() throws {
         var e = Engine(); try e.startPass(videoID: "a", now: t0, calendar: cal)
-        XCTAssertTrue(e.isOpen(now: after(239))); XCTAssertFalse(e.isOpen(now: after(240)))
-        XCTAssertFalse(e.shouldLock(now: after(60))); XCTAssertTrue(e.shouldLock(now: after(215)))
+        XCTAssertTrue(e.isOpen(now: after(119))); XCTAssertFalse(e.isOpen(now: after(120)))
+        XCTAssertFalse(e.shouldLock(now: after(60))); XCTAssertTrue(e.shouldLock(now: after(95)))
     }
     func testNoStackingPasses() throws {
         var e = Engine(); try e.startPass(videoID: "a", now: t0, calendar: cal)
@@ -27,28 +27,28 @@ final class EngineTests: XCTestCase {
         assertThrows(.videoAlreadyUsed) { try e.startPass(videoID: "a", now: after(86400 * 3), calendar: cal) }
     }
     func testDailyLimitIsHard() throws {
-        var e = Engine(); try e.change(to: Rules(passMinutes: 4, dailyMinutes: 10), now: t0)
+        var e = Engine(); try e.change(to: Rules(passMinutes: 2, dailyMinutes: 5), now: t0)
         try e.startPass(videoID: "a", now: t0, calendar: cal)
         try e.startPass(videoID: "b", now: after(600), calendar: cal)
         try e.startPass(videoID: "c", now: after(1200), calendar: cal)
-        XCTAssertFalse(e.isOpen(now: after(1200 + 121))) // only 2 minutes were left
+        XCTAssertFalse(e.isOpen(now: after(1200 + 61))) // only 1 minute was left
         assertThrows(.dailyLimitReached) { try e.startPass(videoID: "d", now: after(1800), calendar: cal) }
         try e.startPass(videoID: "d", now: after(86400), calendar: cal)
-        XCTAssertEqual(e.secondsLeft(now: after(86400), calendar: cal), 360)
+        XCTAssertEqual(e.secondsLeft(now: after(86400), calendar: cal), 180)
     }
     func testLockingEarlyGivesTimeBack() throws {
         var e = Engine(); try e.startPass(videoID: "a", now: t0, calendar: cal)
         e.endVisit(now: after(60)); XCTAssertFalse(e.isOpen(now: after(60)))
-        XCTAssertEqual(e.secondsLeft(now: after(61), calendar: cal), 3540)
-        e.endVisit(now: after(9999)); XCTAssertEqual(e.secondsLeft(now: after(9999), calendar: cal), 3540)
+        XCTAssertEqual(e.secondsLeft(now: after(61), calendar: cal), 1740)
+        e.endVisit(now: after(9999)); XCTAssertEqual(e.secondsLeft(now: after(9999), calendar: cal), 1740)
     }
     func testSealBlocksLoosening() throws {
         var e = Engine(); try e.change(to: Rules(passMinutes: 5), now: t0)
         try e.seal(days: 7, now: after(10)); let end = after(10 + 7 * 86400)
-        try e.tick(now: after(90000)); XCTAssertEqual(e.rules.passMinutes, 4) // sealing cancels a waiting change
+        try e.tick(now: after(90000)); XCTAssertEqual(e.rules.passMinutes, 2) // sealing cancels a waiting change
         assertThrows(.sealed(until: end)) { try e.change(to: Rules(dailyMinutes: 90), now: after(90001)) }
         assertThrows(.sealed(until: end)) { try e.allowRemovingApps(hash: nil, now: after(90001)) }
-        try e.change(to: Rules(dailyMinutes: 30), now: after(90002)); XCTAssertEqual(e.rules.dailyMinutes, 30)
+        try e.change(to: Rules(dailyMinutes: 20), now: after(90002)); XCTAssertEqual(e.rules.dailyMinutes, 20)
         try e.seal(days: 1, now: after(90003)); XCTAssertEqual(e.sealedUntil, end) // never shorter
         try e.allowRemovingApps(hash: nil, now: end)
     }
@@ -65,16 +65,16 @@ final class EngineTests: XCTestCase {
     }
     func testEmergenciesRunOutAndComeBack() throws {
         var e = Engine()
-        for i in 0..<3 { try e.useEmergency(now: after(Double(i) * 3600)) }
+        for i in 0..<2 { try e.useEmergency(now: after(Double(i) * 3600)) }
         XCTAssertEqual(e.emergenciesLeft(now: after(10000)), 0)
-        assertThrows(.noEmergencies(next: after(30 * 86400))) { try e.useEmergency(now: after(10800)) }
+        assertThrows(.noEmergencies(next: after(30 * 86400))) { try e.useEmergency(now: after(7200)) }
         try e.useEmergency(now: after(30 * 86400)); XCTAssertEqual(e.emergenciesLeft(now: after(30 * 86400)), 0)
         assertThrows(.noEmergencies(next: after(30 * 86400 + 3600))) { try e.useEmergency(now: after(30 * 86400 + 1000)) }
     }
-    func testEmergencyLasts15MinutesAndSkipsDailyLimit() throws {
+    func testEmergencyLasts10MinutesAndSkipsDailyLimit() throws {
         var e = Engine(); try e.useEmergency(now: t0)
-        XCTAssertTrue(e.isOpen(now: after(899))); XCTAssertFalse(e.isOpen(now: after(900)))
-        XCTAssertEqual(e.secondsLeft(now: t0, calendar: cal), 3600)
+        XCTAssertTrue(e.isOpen(now: after(599))); XCTAssertFalse(e.isOpen(now: after(600)))
+        XCTAssertEqual(e.secondsLeft(now: t0, calendar: cal), 1800)
         assertThrows(.alreadyOpen) { try e.useEmergency(now: after(5)) }
     }
     func testClockRollbackRefused() throws {
@@ -84,10 +84,10 @@ final class EngineTests: XCTestCase {
     func testLooserWaitsStricterIsInstant() throws {
         var e = Engine()
         try e.change(to: Rules(passMinutes: 10), now: t0)
-        try e.tick(now: after(86399)); XCTAssertEqual(e.rules.passMinutes, 4)
+        try e.tick(now: after(86399)); XCTAssertEqual(e.rules.passMinutes, 2)
         try e.tick(now: after(86400)); XCTAssertEqual(e.rules.passMinutes, 10)
-        try e.change(to: Rules(passMinutes: 2, dailyMinutes: 20), now: after(86401))
-        XCTAssertEqual(e.rules, Rules(passMinutes: 2, dailyMinutes: 20))
+        try e.change(to: Rules(passMinutes: 1, dailyMinutes: 20), now: after(86401))
+        XCTAssertEqual(e.rules, Rules(passMinutes: 1, dailyMinutes: 20))
     }
     func testMixedChangeCountsAsLooser() throws {
         var e = Engine(); try e.change(to: Rules(passMinutes: 1, dailyMinutes: 120), now: t0)
@@ -97,7 +97,7 @@ final class EngineTests: XCTestCase {
         var e = Engine()
         assertThrows(.noKey) { try e.unlockWithKey(hash: "k", now: t0) }
         try e.seal(days: 7, keyHash: "k", now: t0); try e.unlockWithKey(hash: "k", now: t0)
-        XCTAssertTrue(e.isOpen(now: after(899))); XCTAssertFalse(e.isOpen(now: after(900)))
+        XCTAssertTrue(e.isOpen(now: after(599))); XCTAssertFalse(e.isOpen(now: after(600)))
     }
     func testKeyGuessingLocksOut() throws {
         var e = Engine(); try e.seal(days: 7, keyHash: "k", now: t0)
@@ -110,7 +110,7 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(Engine.self, from: JSONEncoder().encode(e)), e)
     }
     func testBriefHasAnEnd() throws {
-        let item = #"{"id":"N","product":"p","hook":"h","whyItWorks":"w","filmThis":"f"}"#
+        let item = #"{"id":"N","source":"s","product":"p","hook":"h","whyItWorks":"w","filmThis":"f"}"#
         let json = #"{"date":"2027-01-01","items":["# + Array(repeating: item, count: 25).joined(separator: ",") + "]}"
         XCTAssertEqual(try Brief.load(Data(json.utf8)).items.count, 10)
     }

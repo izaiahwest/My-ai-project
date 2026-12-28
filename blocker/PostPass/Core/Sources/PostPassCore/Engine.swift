@@ -4,7 +4,7 @@ import Foundation
 public struct Rules: Codable, Equatable, Sendable {
     public var passMinutes: Int
     public var dailyMinutes: Int
-    public init(passMinutes: Int = 4, dailyMinutes: Int = 60) {
+    public init(passMinutes: Int = 2, dailyMinutes: Int = 30) {
         self.passMinutes = min(max(passMinutes, 1), 15)
         self.dailyMinutes = min(max(dailyMinutes, 5), 120)
     }
@@ -22,8 +22,8 @@ public enum PassError: Error, Equatable {
 /// All decisions live here, with no Apple frameworks, so they can be tested anywhere.
 public struct Engine: Codable, Equatable, Sendable {
     public static let waitForLoosening: TimeInterval = 24 * 3600
-    public static let earlyUnlockMinutes = 15
-    public static let maxEmergencies = 3
+    public static let earlyUnlockMinutes = 10
+    public static let maxEmergencies = 2
     public static let emergencyRefill: TimeInterval = 30 * 24 * 3600
     static let maxTries = 5
     static let triesLockout: TimeInterval = 3600
@@ -133,7 +133,7 @@ public struct Engine: Codable, Equatable, Sendable {
 
     // MARK: Emergency unlocks
 
-    /// Three to start. A used one comes back after 30 days.
+    /// Two to start. A used one comes back after 30 days.
     public func emergenciesLeft(now: Date) -> Int {
         Self.maxEmergencies - emergencies.filter { now < $0.addingTimeInterval(Self.emergencyRefill) }.count
     }

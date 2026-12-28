@@ -28,14 +28,23 @@
 - The feed opens immediately. Checking views and comments leads back to it. Looking for ideas leads back to it. "I don't even realize that I just scrolled for 20 minutes."
 - So every job needs a way to get done without the feed: posting = Send to TikTok; views and comments = to solve (check whether the TikTok Studio app covers it); ideas = Trend Brief.
 
+- Worst times: end of his work shift and late at night. TikTok average: "probably like a few hours" a day (his guess).
+- Posting one video with the product link takes **about a minute**. No LIVE. Samples are quick.
+- He checks views daily to double down on winners, and answers as many comments as he can. He's moving that to his laptop.
+- Ideas = really good hooks, products, unique angles, and viral formats he can move to another product. Not sounds. Checks @dealswithkeelz and @iamsk8bordb.
+- If TikTok locked he'd go to Instagram and YouTube, but his **Brick** covers those.
+- **Why Brick fails for this:** he can just tap it, and once the timer ends it stays open for the rest of the day. He wants it to open to post, then lock again.
+- Key holder: girlfriend, or family. Real emergencies: a violation, or answering a brand. Rare.
+- Would pay once or monthly "if it actually worked", meaning it cut his time.
+
 ## Built (v0.3, in `PostPass/`)
-- **Daily TikTok limit in minutes** (60 to start), split into passes (4 min). Locking early gives unused time back.
+- **Daily TikTok limit in minutes** (30 to start), split into passes (2 min). Locking early gives unused time back.
 - **One new video = one pass.** Refused: reused (even trimmed or re-exported), older than 7 days, saved from TikTok with a watermark, still image, sideways, under 6 s. New words in the same spot still count as new. Gap: someone else's video with no watermark and no date.
 - **Send to TikTok:** hands the video over through the share sheet, to skip the feed.
 - **Seal:** 7, 30 or 90 days. Nothing gets looser until it ends. It can be made longer, never shorter.
-- **3 emergency unlocks**, 15 min each. A used one comes back after 30 days.
+- **2 emergency unlocks**, 10 min each. A used one comes back after 30 days.
 - **Key holder** (optional), only at setup, so you can't hand yourself a key later.
-- Trend Brief screen, max 10 items. Empty until we feed it real videos.
+- Trend Brief: 5 real videos from 2026-12-28, max 10. No links, because links open the feed. Not automatic yet.
 - **Not yet run on a real iPhone.** Needs the paid Apple account, which he doesn't want yet.
 - Free lock for now: LOCK-TODAY.md.
 

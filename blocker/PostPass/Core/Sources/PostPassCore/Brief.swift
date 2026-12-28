@@ -4,6 +4,8 @@ import Foundation
 public struct Brief: Codable, Equatable, Sendable {
     public struct Item: Codable, Equatable, Identifiable, Sendable {
         public var id: String
+        /// Who, how many views, when. No link on purpose: links open the feed.
+        public var source: String
         public var product: String
         public var hook: String
         public var whyItWorks: String

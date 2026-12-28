@@ -153,9 +153,9 @@ struct BriefView: View {
             if let brief, !brief.items.isEmpty {
                 ForEach(brief.items) { item in
                     Card {
-                        Text(item.product).foregroundStyle(Look.soft)
+                        Text(item.source).font(.subheadline).foregroundStyle(Look.soft)
                         Text("“\(item.hook)”").font(.system(size: 24, weight: .light))
-                        Text(item.whyItWorks).foregroundStyle(Look.soft)
+                        Text("\(item.product). \(item.whyItWorks)").foregroundStyle(Look.soft)
                         Text("Film this: \(item.filmThis)")
                     }
                 }
@@ -172,8 +172,8 @@ struct BriefView: View {
 
 struct RulesView: View {
     @EnvironmentObject var model: Model
-    @State private var minutes = 4
-    @State private var daily = 60
+    @State private var minutes = 2
+    @State private var daily = 30
     @State private var days = 30
     @State private var pin = ""
     @State private var picking = false
