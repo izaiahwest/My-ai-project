@@ -13,3 +13,7 @@ Source: 4 screenshots of the brand's Creative Brief, sent by Izaiah 2026-12-28. 
 - **Weekly scripts:** DMed with a Google Doc link; they flag one favorite each week.
 
 **Not shown in the brief:** price, current deal, commission, whether it's sold in stores, colors.
+
+## From Izaiah (2026-12-28)
+- Trybe videos are **Meta ads**, not TikTok Shop. No TikTok Shop mentions, and he prefers no price. Point to the link.
+- He has two tees: one black, one white.
