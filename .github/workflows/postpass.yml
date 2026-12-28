@@ -1,0 +1,29 @@
+name: Post Pass build
+on:
+  push:
+    paths: ["blocker/PostPass/**", ".github/workflows/postpass.yml"]
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+        working-directory: blocker/PostPass/Core
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+        working-directory: blocker/PostPass
+      - name: Compile for iPhone (unsigned)
+        working-directory: blocker/PostPass
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -project PostPass.xcodeproj -scheme PostPass -sdk iphoneos \
+            -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO build \
+            | grep -E "error:|warning:|BUILD|\*\*"

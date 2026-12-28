@@ -1,4 +1,4 @@
-# Scroll blocker for TikTok Shop creators: plan (PROPOSED 2026-12-28, not approved yet)
+# Scroll blocker for TikTok Shop creators: plan (approved 2026-12-28, building)
 
 **Problem (Izaiah):** creators work on the same app they doomscroll on. He needs to post and keep up with trends without hours of scrolling, with a block he can't just bypass.
 
@@ -19,13 +19,27 @@
 4. **Outside key:** early unlock needs another person, or a long delay. Never one tap.
 
 ## Steps
-0. Izaiah tests the idea with iPhone Screen Time for 7 days, someone else holding the passcode. Compare average daily TikTok time and posts before and after.
+0. Skipped (his call): 7-day Screen Time test. We go straight to building.
 1. iPhone app for him only: lock, Post Pass, daily cap. Needs Xcode on his Mac.
 2. Trend Brief and outside key.
 3. About 10 affiliates test it. Then price it. App Store release needs a paid Apple developer account and Apple's approval for its Screen Time tools.
 
+## Built (v0.1, in `PostPass/`)
+- Locked by default. One finished video = one pass (4 min, 15 a day; both adjustable). A video file works once.
+- Stricter limits start now, looser ones wait 24 hours. Key held by someone else opens 15 min; no key = 24-hour wait.
+- Trend Brief screen, max 10 items. Empty until we feed it real videos.
+- Rules engine has tests. **Not yet run on a real iPhone.**
+
+## Check on his iPhone
+- [ ] TikTok re-locks on time with Post Pass closed, and after a restart.
+- [ ] tiktok.com is blocked in Safari (developers report that filter can miss Safari; if so, also pick the website in the app picker).
+- [ ] Deleting Post Pass while locked.
+- [ ] Turning off Post Pass under Settings > Screen Time. **Known hole:** developers report iPhone doesn't ask for the Screen Time passcode here. Backstop: Apple's own daily TikTok limit, passcode held by the same person.
+
+## Before other people can use it
+- Paid Apple developer account, plus Apple's approval for Family Controls distribution (needed for TestFlight too). Developers report anywhere from 24 hours to months, and extensions can lag. Apply first.
+
 ## Open
-- Can he tag Shop products in the separate TikTok Studio app? If yes, the main TikTok app can stay locked nearly all day.
 - Who holds the key?
-- Is he on iPhone only, or do we need Android for others?
-- Baseline: his current daily TikTok hours (not given yet).
+- He thinks Shop links can only be added in the main TikTok app (not confirmed). Post Pass works either way.
+- iPhone only, or Android later?
