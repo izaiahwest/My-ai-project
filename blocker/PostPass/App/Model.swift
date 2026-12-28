@@ -5,6 +5,23 @@ import Foundation
 import PostPassCore
 import UserNotifications
 
+/// Fingerprints of videos already used. No video is kept.
+enum PrintBook {
+    private static var file: URL {
+        let dir = URL.applicationSupportDirectory
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.appendingPathComponent("prints.plist")
+    }
+    static func load() -> [VideoPrint] {
+        (try? Data(contentsOf: file)).flatMap { try? PropertyListDecoder().decode([VideoPrint].self, from: $0) } ?? []
+    }
+    static func save(_ prints: [VideoPrint]) {
+        let encoder = PropertyListEncoder()
+        encoder.outputFormat = .binary
+        try? encoder.encode(Array(prints.suffix(500))).write(to: file, options: .atomic)
+    }
+}
+
 @MainActor
 final class Model: ObservableObject {
     @Published private(set) var engine = Shared.engine
@@ -12,13 +29,21 @@ final class Model: ObservableObject {
     @Published private(set) var hasApps = Model.count(Shared.selection) > 0
     @Published var message: String?
 
-    var ready: Bool { authorized && hasApps && engine.hasKey }
+    /// Screenshots only: opens the main screens without locking anything.
+    #if DEBUG
+    static let demo = ProcessInfo.processInfo.arguments.contains("-demo")
+    #else
+    static let demo = false
+    #endif
+
+    var ready: Bool { Model.demo || (authorized && hasApps && engine.hasKey) }
 
     static func count(_ s: FamilyActivitySelection) -> Int {
         s.applicationTokens.count + s.categoryTokens.count + s.webDomainTokens.count
     }
 
     func refresh() {
+        if Model.demo { return }
         authorized = AuthorizationCenter.shared.authorizationStatus == .approved
         attempt { try $0.tick(now: .now) }
         if ready, !engine.isOpen(now: .now) { Lock.close() }
@@ -46,7 +71,7 @@ final class Model: ObservableObject {
         refresh()
     }
 
-    func setKey(_ pin: String) { attempt { try $0.setKey(hash: Shared.hash(pin), now: .now) }; refresh() }
+    func setKey(_ pin: String) { Shared.markSetUp(); attempt { try $0.setKey(hash: Shared.hash(pin), now: .now) }; refresh() }
     func change(to rules: Rules) { attempt { try $0.change(to: rules, now: .now) } }
     func requestSlowUnlock() { attempt { try $0.requestSlowUnlock(now: .now) } }
     func unlock(pin: String) { open { try $0.unlockWithKey(hash: Shared.hash(pin), now: .now) } }
@@ -57,11 +82,19 @@ final class Model: ObservableObject {
     func startPass(video url: URL) async {
         defer { try? FileManager.default.removeItem(at: url) }
         do {
-            let seconds = try await AVURLAsset(url: url).load(.duration).seconds
-            guard seconds >= 5 else { message = "That clip is under 5 seconds. Pick your finished video."; return }
-            let id = try await Task.detached { try Model.fingerprint(url) }.value
+            let used = PrintBook.load()
+            let setUpAt = Shared.setUpAt
+            let (id, facts, problem) = try await Task.detached {
+                let facts = try await VideoReader.read(url)
+                let problem = VideoCheck.problem(facts, used: used, setUpAt: setUpAt, now: .now)
+                return (try Model.fingerprint(url), facts, problem)
+            }.value
+            if let problem { message = Model.explain(problem); return }
             open { try $0.startPass(videoID: id, now: .now) }
-        } catch { message = "Couldn't read that video. Try again." }
+            if engine.isOpen(now: .now) { PrintBook.save(used + [facts.print]) }
+        } catch {
+            message = error is VideoProblem ? Model.explain(error) : "Couldn't read that video. Try again."
+        }
     }
 
     nonisolated static func fingerprint(_ url: URL) throws -> String {
@@ -117,6 +150,16 @@ final class Model: ObservableObject {
 
     private static func explain(_ error: Error) -> String {
         func time(_ d: Date) -> String { d.formatted(date: .abbreviated, time: .shortened) }
+        if let problem = error as? VideoProblem {
+            switch problem {
+            case .tooShort: return "That clip is too short. Pick your finished video."
+            case .notVertical: return "That one isn't vertical. Pick your finished video."
+            case .tooOld: return "That's an old video. Passes are for new ones."
+            case .savedFromTikTok: return "That one came from TikTok. Make a new one."
+            case .notAVideo: return "Nothing happens in that video. Pick your finished one."
+            case .alreadyUsed: return "You already used that video. Trimming it doesn't count."
+            }
+        }
         switch error as? PassError {
         case .alreadyOpen: return "TikTok is already open."
         case .videoAlreadyUsed: return "You already used that video. Pick a new one."

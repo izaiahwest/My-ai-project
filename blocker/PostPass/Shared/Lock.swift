@@ -24,6 +24,11 @@ enum Shared {
         defaults.set(s, forKey: "salt")
         return s
     }
+    /// Videos made before this don't earn passes.
+    static var setUpAt: Date { defaults.object(forKey: "setUpAt") as? Date ?? .now }
+    static func markSetUp() {
+        if defaults.object(forKey: "setUpAt") == nil { defaults.set(Date.now, forKey: "setUpAt") }
+    }
     static func hash(_ pin: String) -> String {
         SHA256.hash(data: Data((salt + pin).utf8)).map { String(format: "%02x", $0) }.joined()
     }

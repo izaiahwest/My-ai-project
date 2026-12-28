@@ -19,7 +19,7 @@ targets:
     settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: com.izaiahwest.postpass } }
     info:
       path: Generated/App-Info.plist
-      properties: { CFBundleDisplayName: Post Pass, UILaunchScreen: {}, UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait] }
+      properties: { CFBundleDisplayName: Post Pass, UIRequiresFullScreen: true, UILaunchScreen: {}, UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait] }
     entitlements: &ent
       path: Generated/App.entitlements
       properties:

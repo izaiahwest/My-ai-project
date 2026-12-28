@@ -4,26 +4,49 @@ on:
     paths: ["blocker/PostPass/**", ".github/workflows/postpass.yml"]
 permissions: { contents: read }
 jobs:
-  test:
+  rules:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - run: swift test
         working-directory: blocker/PostPass/Core
-  build:
+  real-videos:
     runs-on: macos-15-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: brew install xcodegen
-      - run: xcodegen generate
+      - run: brew install ffmpeg
+      - run: ./make-test-videos.sh "$RUNNER_TEMP/videos"
+        working-directory: blocker/PostPass/Core
+      - run: TEST_VIDEOS="$RUNNER_TEMP/videos" swift test
+        working-directory: blocker/PostPass/Core
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
         working-directory: blocker/PostPass
       - name: Compile for iPhone (unsigned)
         working-directory: blocker/PostPass
         run: |
           set -o pipefail
-          xcodebuild -version
           xcodebuild -project PostPass.xcodeproj -scheme PostPass -sdk iphoneos \
-            -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO build \
-            | grep -E "error:|warning:|BUILD|\*\*"
+            -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO build | grep -E "error:|warning:|\*\*"
+      - name: Screenshots
+        continue-on-error: true
+        working-directory: blocker/PostPass
+        run: |
+          xcodebuild -project PostPass.xcodeproj -scheme PostPass -sdk iphonesimulator -destination generic/platform=iOS\ Simulator \
+            -derivedDataPath dd ARCHS=x86_64 CODE_SIGNING_ALLOWED=NO build | grep -E "error:|\*\*"
+          id=$(xcrun simctl list devices available | grep -m1 -E "iPhone 1[5-9]" | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id"
+          xcrun simctl install "$id" dd/Build/Products/Debug-iphonesimulator/PostPass.app
+          for t in post rules brief; do
+            SIMCTL_CHILD_TAB=$t xcrun simctl launch --terminate-running-process "$id" com.izaiahwest.postpass -demo
+            sleep 12
+            xcrun simctl io "$id" screenshot $t.png
+            sips -s format jpeg -s formatOptions 60 -Z 900 $t.png --out $t.jpg >/dev/null
+            echo "SHOT $t $(base64 -i $t.jpg | tr -d '\n')"
+          done

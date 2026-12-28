@@ -44,6 +44,7 @@ struct SetupView: View {
                     Text("They choose the key and don't tell you. It opens TikTok early.")
                 }
             }
+            .scrollContentBackground(.hidden).background(Look.pale)
             .navigationTitle("Set up Post Pass")
             .familyActivityPicker(isPresented: $picking, selection: $selection)
             .onChange(of: picking) { _, open in if !open { model.choose(selection) } }
@@ -52,11 +53,12 @@ struct SetupView: View {
 }
 
 struct HomeView: View {
+    @State private var tab = ProcessInfo.processInfo.environment["TAB"] ?? "post"
     var body: some View {
-        TabView {
-            PassView().tabItem { Label("Post", systemImage: "paperplane.fill") }
-            BriefView().tabItem { Label("Brief", systemImage: "list.bullet") }
-            RulesView().tabItem { Label("Rules", systemImage: "lock.fill") }
+        TabView(selection: $tab) {
+            PassView().tabItem { Label("Post", systemImage: "paperplane.fill") }.tag("post")
+            BriefView().tabItem { Label("Brief", systemImage: "list.bullet") }.tag("brief")
+            RulesView().tabItem { Label("Rules", systemImage: "lock.fill") }.tag("rules")
         }
     }
 }
@@ -68,25 +70,28 @@ struct PassView: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let open = model.engine.isOpen(now: context.date)
-            VStack(spacing: 24) {
-                Spacer()
-                Image(systemName: open ? "lock.open.fill" : "lock.fill").font(.system(size: 64))
-                if open, let end = model.engine.openUntil {
-                    Text(timerInterval: context.date...max(end, context.date), countsDown: true)
-                        .font(.system(size: 56, weight: .bold)).monospacedDigit()
-                    Text("Post it and get out.")
-                    Button("I posted, lock it") { model.finishPass() }.buttonStyle(.borderedProminent)
-                } else {
-                    Text("TikTok is locked").font(.title.bold())
-                    Text("\(model.engine.passesLeft(now: context.date)) passes left today").foregroundStyle(.secondary)
-                    PhotosPicker(selection: $item, matching: .videos, preferredItemEncoding: .current) {
-                        Text(loading ? "Checking video…" : "Pick your finished video").bold().padding(8)
+            VStack(alignment: .leading, spacing: 0) {
+                Shop(open: open, end: model.engine.openUntil, now: context.date)
+                VStack(alignment: .leading, spacing: 8) {
+                    if open {
+                        Text("Post it and get out").font(.largeTitle.bold())
+                        Text("TikTok locks again when this hits zero.")
+                        Spacer()
+                        Button("I posted, lock it") { model.finishPass() }.buttonStyle(BigButton())
+                    } else {
+                        Text("\(model.engine.passesLeft(now: context.date)) passes left today").font(.largeTitle.bold())
+                        Text("One new video opens TikTok for \(model.engine.rules.passMinutes) minutes. Old, reused and saved TikToks don't count.")
+                        Spacer()
+                        PhotosPicker(selection: $item, matching: .videos, preferredItemEncoding: .current) {
+                            Text(loading ? "Checking your video…" : "Pick your new video")
+                        }
+                        .buttonStyle(BigButton()).disabled(loading)
                     }
-                    .buttonStyle(.borderedProminent).disabled(loading)
                 }
-                Spacer()
+                .padding(20)
             }
-            .frame(maxWidth: .infinity).padding()
+            .foregroundStyle(Look.ink)
+            .background(Look.red.ignoresSafeArea())
         }
         .onChange(of: item) { _, picked in
             guard let picked else { return }
@@ -111,17 +116,20 @@ struct BriefView: View {
                 if let brief, !brief.items.isEmpty {
                     ForEach(brief.items) { item in
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(item.product).font(.headline)
-                            Text("“\(item.hook)”")
-                            Text(item.whyItWorks).foregroundStyle(.secondary)
-                            Text("Film this: \(item.filmThis)").bold()
-                        }.padding(.vertical, 4)
+                            Text(item.product).font(.title3.bold())
+                            Text("“\(item.hook)”").bold()
+                            Text(item.whyItWorks)
+                            Text("Film this: \(item.filmThis)")
+                        }.padding(.vertical, 4).listRowBackground(Look.pale)
                     }
-                    Text("That's it. Go film.").foregroundStyle(.secondary)
+                    Text("That's it. Go film.").font(.title3.bold()).listRowBackground(Look.pale)
                 } else {
-                    Text("No brief yet.").foregroundStyle(.secondary)
+                    Text("No brief yet.").listRowBackground(Look.pale)
                 }
-            }.navigationTitle("Trend Brief")
+            }
+            .listStyle(.plain).foregroundStyle(Look.ink)
+            .scrollContentBackground(.hidden).background(Look.pale)
+            .navigationTitle("Trend Brief")
         }
     }
 }
@@ -160,6 +168,7 @@ struct RulesView: View {
                     Button("Change locked apps") { selection = Shared.selection; picking = true }
                 } footer: { Text("Adding is free. To remove one, type the key above first.") }
             }
+            .scrollContentBackground(.hidden).background(Look.pale)
             .navigationTitle("Rules")
             .familyActivityPicker(isPresented: $picking, selection: $selection)
             .onChange(of: picking) { _, open in if !open { model.choose(selection, pin: pin); pin = "" } }
