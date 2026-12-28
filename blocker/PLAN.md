@@ -24,6 +24,10 @@
 2. Trend Brief and outside key.
 3. About 10 affiliates test it. Then price it. App Store release needs a paid Apple developer account and Apple's approval for its Screen Time tools.
 
+## What pulls him in (interview, 2026-12-28)
+- The feed opens immediately. Checking views and comments leads back to it. Looking for ideas leads back to it. "I don't even realize that I just scrolled for 20 minutes."
+- So every job needs a way to get done without the feed: posting = Send to TikTok; views and comments = to solve (check whether the TikTok Studio app covers it); ideas = Trend Brief.
+
 ## Built (v0.3, in `PostPass/`)
 - **Daily TikTok limit in minutes** (60 to start), split into passes (4 min). Locking early gives unused time back.
 - **One new video = one pass.** Refused: reused (even trimmed or re-exported), older than 7 days, saved from TikTok with a watermark, still image, sideways, under 6 s. New words in the same spot still count as new. Gap: someone else's video with no watermark and no date.
