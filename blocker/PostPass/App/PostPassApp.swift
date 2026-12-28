@@ -11,8 +11,8 @@ struct PostPassApp: App {
                 if model.ready { HomeView() } else { SetupView() }
             }
             .environmentObject(model)
-            .preferredColorScheme(.light)
-            .tint(Look.ink)
+            .preferredColorScheme(.dark)
+            .tint(Look.text)
             .alert("Post Pass", isPresented: Binding(get: { model.message != nil }, set: { if !$0 { model.message = nil } })) {
                 Button("OK") {}
             } message: { Text(model.message ?? "") }

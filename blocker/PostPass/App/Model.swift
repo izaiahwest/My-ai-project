@@ -43,7 +43,10 @@ final class Model: ObservableObject {
     }
 
     func refresh() {
-        if Model.demo { return }
+        if Model.demo {
+            if ProcessInfo.processInfo.environment["OPEN"] != nil { try? engine.startPass(videoID: "demo", now: .now.addingTimeInterval(-70)) }
+            return
+        }
         authorized = AuthorizationCenter.shared.authorizationStatus == .approved
         attempt { try $0.tick(now: .now) }
         if ready, !engine.isOpen(now: .now) { Lock.close() }

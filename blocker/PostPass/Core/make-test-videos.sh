@@ -13,4 +13,4 @@ f -ss 1.3 -i a.mp4 -vf scale=540:960 -crf 33 "${enc[@]}" -b:a 64k a-trimmed-reex
 f -i a.mp4 -i "$here/Tests/watermark.png" -filter_complex overlay "${enc[@]}" watermark.mp4
 f -f lavfi -i color=c=orange:size=720x1280:rate=30 -t 8 -an -c:v libx264 -pix_fmt yuv420p still.mp4
 f -i a.mp4 -c copy -metadata creation_time=2020-01-01T00:00:00Z old.mp4
-f -i a.mp4 -vf scale=1280:720 "${enc[@]}" wide.mp4
+f -i a.mp4 -vf scale=1280:720,setsar=1 "${enc[@]}" wide.mp4

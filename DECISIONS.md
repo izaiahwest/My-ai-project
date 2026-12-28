@@ -46,3 +46,4 @@ Newest at the bottom. Format: date: decision (why).
 - He approved: TikTok locked by default, Post Pass, Trend Brief. He skipped the 7-day test: "I just want to take action." Plan and status: blocker/PLAN.md, code: blocker/PostPass/.
 - Our defaults, not his numbers yet: 4 min per pass, 15 passes a day, 24-hour wait for looser rules.
 - 2026-12-28: **No $99 Apple account or Xcode download until he knows Post Pass is good** (his call). Free proof first: a tap-through demo (blocker/demo/). Proposed next: a video about the idea to see if affiliates want it.
+- 2026-12-28: Post Pass look = **dark, clean, expensive** (his words). True black, platinum, one watch-style dial. Replaces the red storefront. Passes need a **new** video: old, reused, trimmed or saved-from-TikTok clips are refused.

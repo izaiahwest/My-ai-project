@@ -45,8 +45,9 @@ jobs:
           id=$(xcrun simctl list devices available | grep -m1 -E "iPhone 1[5-9]" | grep -oE "[0-9A-F-]{36}")
           xcrun simctl boot "$id"; xcrun simctl bootstatus "$id"
           xcrun simctl install "$id" dd/Build/Products/Debug-iphonesimulator/PostPass.app
-          for t in post rules brief; do
-            SIMCTL_CHILD_TAB=$t xcrun simctl launch --terminate-running-process "$id" com.izaiahwest.postpass -demo
+          for t in post open rules brief; do
+            if [ $t = open ]; then export SIMCTL_CHILD_OPEN=1; else unset SIMCTL_CHILD_OPEN; fi
+            SIMCTL_CHILD_TAB=${t/open/post} xcrun simctl launch --terminate-running-process "$id" com.izaiahwest.postpass -demo
             sleep 12
             xcrun simctl io "$id" screenshot $t.png
             sips -s format jpeg -s formatOptions 60 -Z 900 $t.png --out $t.jpg >/dev/null

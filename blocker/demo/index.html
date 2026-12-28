@@ -2,76 +2,71 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Post Pass demo</title>
-<meta name="claude:search" content="Clickable phone demo of Post Pass, an app that keeps TikTok locked except when a creator has a finished video to post. Tap TikTok, hit the lock, pick a sample video, watch a sped-up timer, and try the trend brief and rules. Tomato red with a roll-up shop shutter. App prototype, mock-up, scroll blocker.">
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Clickable phone demo of Post Pass, an app that keeps TikTok locked except when a creator has a finished video to post. Tap TikTok, hit the lock, pick a sample video, watch a sped-up timer, and try the trend brief and rules. True black with a platinum watch-style dial. App prototype, mock-up, scroll blocker.">
 <style>
-:root{color-scheme:light;--red:#ff5a36;--ink:#24100b;--pale:#fff3ea;--sky:#a9e4f5;--deep:#c93a1a}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--sky);color:var(--ink);font:500 16px/1.45 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
-#app{height:100%;max-width:430px;margin:auto;display:flex;flex-direction:column;background:var(--red);overflow:hidden}
-@media(min-width:600px) and (min-height:640px){body{display:grid;place-items:center}#app{width:390px;height:min(800px,94vh);border-radius:44px;border:10px solid var(--ink)}}
+:root{color-scheme:dark;--bg:#070708;--card:#131315;--line:#ffffff17;--ink:#f4f2ee;--soft:#a09e9b}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 -apple-system,"SF Pro Display",Inter,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+#app{height:100%;max-width:430px;margin:auto;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+@media(min-width:600px) and (min-height:640px){body{display:grid;place-items:center;background:#1b1b1e}#app{width:390px;height:min(820px,94vh);border-radius:52px;box-shadow:0 0 0 2px #77757a,0 0 0 11px #000,0 40px 90px #000a}}
 button{font:inherit;color:inherit;border:0;background:none;min-height:44px;cursor:pointer;padding:0}
-button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-h1{font-size:36px;line-height:1.05;margin:0 0 8px}h2{font-size:20px;line-height:1.2;margin:0 0 4px}p{margin:0 0 12px}
-main{flex:1;overflow-y:auto;padding:20px 20px 24px;display:flex;flex-direction:column}
-#note{font-size:14px;background:var(--ink);color:var(--pale);padding:9px 20px;text-align:center}
-.big{display:block;width:100%;background:var(--ink);color:var(--pale);border-radius:14px;padding:14px;font-weight:700;margin-top:10px}
-.big.alt{background:var(--pale);color:var(--ink)}.big:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+h1{font-size:34px;font-weight:300;line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}h2{font-size:20px;font-weight:500;line-height:1.25;margin:0 0 4px}p{margin:0 0 12px;color:var(--soft)}
+main{flex:1;overflow-y:auto;padding:28px 24px 24px;display:flex;flex-direction:column}
+.mid{text-align:center}
+#note{font-size:13px;color:var(--soft);padding:12px 20px 0;text-align:center}
+.big{display:block;flex:none;width:100%;min-height:58px;border-radius:99px;background:linear-gradient(#faf8f3,#c2bfba);color:#070708;font-weight:600;margin-top:12px}
+.big:active{transform:scale(.98)}.big.alt{background:none;border:1px solid var(--line);color:var(--ink);font-weight:500;min-height:52px}
 .push{margin-top:auto}
-.home{background:var(--sky)}.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
-.apps span{display:grid;place-items:center;aspect-ratio:1;border-radius:22px;background:var(--ink);color:var(--pale);margin-bottom:6px}
-.apps .pp span{background:var(--red);color:var(--ink)}.apps svg{width:46%}
-.shop{position:relative;height:270px;margin:0 -20px 20px;background:var(--sky);border-bottom:14px solid var(--ink);overflow:hidden;flex:none}
-.awn{position:absolute;inset:0 0 auto;height:46px;z-index:2;background:repeating-linear-gradient(90deg,var(--pale) 0 36px,var(--deep) 36px 72px);border-bottom:6px solid var(--ink)}
-.shut{position:absolute;inset:46px 24px 0;background:repeating-linear-gradient(#e9d5c8 0 14px,#c9ab9a 14px 18px);border:6px solid var(--ink);border-top:0;transition:transform .8s;display:grid;place-items:center}
-.open .shut{transform:translateY(-82%)}
-.shut b{background:var(--ink);color:var(--pale);padding:8px 16px;border-radius:8px;font-size:20px}
-.time{position:absolute;inset:100px 0 0;display:grid;place-items:center;font-size:72px;font-weight:700;font-variant-numeric:tabular-nums}
-nav{display:flex;background:var(--ink);color:var(--pale)}nav button{flex:1;min-height:58px;opacity:.75}nav [aria-current]{opacity:1;font-weight:700;box-shadow:inset 0 4px var(--red)}
+.dial{display:block;width:min(78vw,310px,42vh);aspect-ratio:1;margin:auto;flex:none;border-radius:50%}
+.dial.lit{box-shadow:0 0 90px #ffffff1f}
+.apps{display:flex;gap:26px;justify-content:center;margin:auto}
+.apps button{width:92px}.apps span{display:grid;place-items:center;aspect-ratio:1;border-radius:24px;background:linear-gradient(#242428,#111113);border:1px solid var(--line);margin-bottom:10px}
+.apps svg{width:44%}
+nav{display:flex;border-top:1px solid var(--line)}nav button{flex:1;min-height:60px;color:var(--soft);font-size:14px}nav [aria-current]{color:var(--ink);font-weight:600}
 .vids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.vids button{aspect-ratio:9/14;border-radius:10px;padding:8px;font-size:14px;line-height:1.2;text-align:left;display:flex;align-items:end;color:var(--ink)}
-.vids .used{opacity:.4}
-.paper{background:var(--pale)}article{padding:16px 0;border-bottom:2px solid var(--ink)}article p{margin:4px 0}
-.row{display:flex;align-items:center;gap:10px;margin:6px 0}.row span{flex:1}.row button{width:48px;border-radius:12px;background:var(--ink);color:var(--pale);font-size:22px}
-input{font:inherit;width:100%;height:50px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);padding:0 14px}
-.msg{background:var(--sky);border-radius:12px;padding:12px;margin:10px 0 0}
-section{padding-bottom:20px;margin-bottom:20px;border-bottom:2px solid var(--ink)}section:last-child{border:0}
-@media(prefers-reduced-motion:reduce){.shut{transition:none}}
+.vids button{aspect-ratio:9/14;border-radius:16px;padding:12px;font-size:14px;line-height:1.25;text-align:left;display:flex;align-items:end;border:1px solid var(--line);background:linear-gradient(160deg,#2c2c31,#101012)}
+.vids .used{opacity:.45}
+article,section{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;margin-top:14px}
+article p{margin:6px 0 0}article b{display:block;font-size:23px;font-weight:300;line-height:1.25;color:var(--ink);margin-top:4px}
+.row{display:flex;align-items:center;gap:12px;margin:4px 0}.row span{flex:1}.row strong{font-size:30px;font-weight:300;min-width:42px;text-align:center;font-variant-numeric:tabular-nums}.row button{width:44px;border-radius:50%;border:1px solid var(--line);font-size:20px}
+section p{margin:12px 0 0;font-size:15px}
+input{font:inherit;width:100%;height:54px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);padding:0 20px;margin-top:14px}input::placeholder{color:var(--soft)}
+.msg{color:var(--ink);background:#222226;border-radius:16px;padding:12px 16px;margin:12px 0 0!important}
 </style></head><body><div id="app"></div>
 <script>
 {
 const app=document.getElementById('app'),PASS=240,SPEED=12;
-const vids=[['Gift idea, car','#ffd08a'],['Desk gadget','#f7b7c5'],['Printer demo','#bfe3b4'],['Two of me skit','#d3c4f2'],['Kitchen find','#ffe49a'],['Unboxing','#b5d3ff']];
+const vids=[['Gift idea, car'],['Desk gadget'],['Printer demo'],['Two of me skit'],['Clip from last month',''],['Saved off TikTok','']];
 const brief=[['Desk gadget','“I bought this as a joke.”','Reaction hook, product on screen right away.','Say it in the car, then cut to the product.'],['Holiday gift','“Stop buying your dad socks.”','Calls out a problem the buyer already has.','Hold up the socks, toss them, show the gift.'],['Home find','“Why did nobody tell me about this?”','Curiosity first, demo second.','Walk in on it already working.']];
 let s={v:'home',used:[],min:4,cap:15,nm:4,nc:15,left:0,msg:'',ask:0};
 let timer;
 const nav=()=>`<nav>${[['post','Post'],['brief','Brief'],['rules','Rules'],['home','Phone']].map(([k,t])=>`<button data-go="${k}" ${s.v===k?'aria-current="page"':''}>${t}</button>`).join('')}</nav>`;
 const msg=()=>s.msg?`<p class="msg" role="status">${s.msg}</p>`:'';
 const mmss=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
-const shop=()=>`<div class="shop ${s.left>0?'open':''}"><div class="awn"></div>${s.left>0?`<div class="time" id="t">${mmss(s.left)}</div>`:''}<div class="shut"><b>${s.left>0?'':'TikTok is locked'}</b></div></div>`;
+const dial=()=>{const on=s.left>0,f=on?Math.min(1,s.left/(s.min*60)):0;return `<svg class="dial ${on?'lit':''}" viewBox="0 0 310 310" role="img" aria-label="${on?'Open':'Locked'}"><defs><radialGradient id="g" cx=".5" cy="0" r=".95"><stop stop-color="${on?'#2f2f33':'#1f1f22'}"/><stop offset="1" stop-color="#070708"/></radialGradient><linearGradient id="r" x2="1" y2="1"><stop stop-color="#f2f0ec"/><stop offset=".28" stop-color="#4c4b4e"/><stop offset=".5" stop-color="#b9b7b3"/><stop offset=".74" stop-color="#38373a"/><stop offset="1" stop-color="#dedcd7"/></linearGradient></defs><circle cx="155" cy="155" r="154" fill="url(#g)" stroke="url(#r)" stroke-width="2"/><circle cx="155" cy="155" r="148" fill="none" stroke="#000" stroke-width="9"/><circle cx="155" cy="155" r="143" fill="none" stroke="#ffffff17"/>${Array.from({length:72},(_,i)=>`<path class="k" d="M155 24v${i%6?10:16}" transform="rotate(${i*5} 155 155)" stroke="#f4f2ee" stroke-width="2" stroke-linecap="round" opacity="${i<f*72?1:.16}"/>`).join('')}${on?`<text id="t" x="155" y="178" text-anchor="middle" font-size="68" font-weight="200" fill="#f4f2ee" style="font-variant-numeric:tabular-nums">${mmss(s.left)}</text>`:`<g fill="none" stroke="#e4e1dc" stroke-width="1.8"><rect x="135" y="136" width="40" height="32" rx="6"/><path d="M143 136v-11a12 12 0 0 1 24 0v11"/></g><text x="155" y="204" text-anchor="middle" font-size="20" font-weight="300" fill="#f4f2ee">Locked</text>`}</svg>`};
 const V={
-home:()=>`<main class="home"><h1>Your phone, with Post Pass on it</h1><p>Go ahead, try to scroll. Tap TikTok.</p><div class="apps">
+home:()=>`<main class="mid"><h1 style="margin-top:24px">Go ahead, try to scroll</h1><p>Tap TikTok.</p><div class="apps">
 <button data-tt><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></svg></span>TikTok</button>
 <button class="pp" data-go="post"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>Post Pass</button></div></main>`,
-shield:()=>`<main>${shop()}<h1>Got a video to post?</h1><p>Open Post Pass and pick your finished video. No video, no scroll.</p><button class="big push" data-go="home">Close</button><p style="margin:12px 0 0">On a real iPhone you close this and open Post Pass yourself.</p></main>`,
-post:()=>`<main>${shop()}${s.left>0?`<h1>Post it and get out</h1><p>TikTok locks again when this hits zero.</p><button class="big push" data-tt>Go to TikTok</button><button class="big alt" data-done>I posted, lock it</button>`:`<h1>${Math.max(0,s.cap-s.used.length)} passes left today</h1><p>One finished video opens TikTok for ${s.min} minutes.</p>${msg()}<button class="big push" data-go="pick">Pick your finished video</button>`}</main>${nav()}`,
-pick:()=>`<main class="paper"><h1>Pick your finished video</h1><p>Sample videos. Each one works once.</p>${msg()}<div class="vids" style="margin-top:12px">${vids.map(([n,c],i)=>`<button data-vid="${i}" class="${s.used.includes(i)?'used':''}" style="background:${c}">${n}${s.used.includes(i)?' (used)':''}</button>`).join('')}</div><button class="big push" data-go="post">Cancel</button></main>`,
-tiktok:()=>`<main class="paper"><h1>TikTok is open</h1><p>This is where you'd upload, add your product link and post.</p><div class="shop open" style="margin-top:8px"><div class="time" id="t" style="inset:0">${mmss(s.left)}</div></div><p>The timer is sped up here: ${s.min} minutes takes about ${s.min*60/SPEED} seconds.</p><button class="big push" data-done>I posted, lock it</button></main>`,
-brief:()=>`<main class="paper"><h1>Trend Brief</h1><p>Made-up examples. The real one would use real videos, 10 at most.</p>${brief.map(b=>`<article><h2>${b[0]}</h2><p><b>${b[1]}</b></p><p>${b[2]}</p><p>Film this: ${b[3]}</p></article>`).join('')}<h2 style="margin-top:20px">That's it. Go film.</h2></main>${nav()}`,
-rules:()=>`<main class="paper"><h1>Rules</h1><section><div class="row"><span>${s.nm} min per pass</span><button data-n="nm,-1" aria-label="Fewer minutes">−</button><button data-n="nm,1" aria-label="More minutes">+</button></div><div class="row"><span>${s.nc} passes a day</span><button data-n="nc,-1" aria-label="Fewer passes">−</button><button data-n="nc,1" aria-label="More passes">+</button></div><p>At most ${s.nm*s.nc} minutes of passes a day.</p><button class="big" data-save>Save limits</button>${msg()}</section>
-<section><h2>Need in early?</h2><p>Someone you trust picks a 6-digit key and keeps it from you.</p><input id="key-guess" inputmode="numeric" maxlength="6" placeholder="Try to guess it" aria-label="Key"><button class="big" data-key>Open for 15 min</button><button class="big alt" data-wait>${s.ask?'Asked. Ready in 24 hours':'No key? Wait 24 hours'}</button></section></main>${nav()}`};
+shield:()=>`<main class="mid">${dial()}<h1>Got a video to post?</h1><p>Open Post Pass and pick your new video. No video, no scroll.</p><button class="big push" data-go="home">Close</button><p style="margin:12px 0 0;font-size:14px">On a real iPhone you close this and open Post Pass yourself.</p></main>`,
+post:()=>`<main class="mid">${dial()}${s.left>0?`<h1>TikTok is open</h1><p>Post it, then get out.</p><button class="big push" data-tt>Go to TikTok</button><button class="big alt" data-done>I posted, lock it</button>`:`<h1>TikTok is locked</h1><p>A new video opens it for ${s.min} minutes.<br>${Math.max(0,s.cap-s.used.length)} passes left today.</p>${msg()}<button class="big push" data-go="pick">Choose new video</button>`}</main>${nav()}`,
+pick:()=>`<main class=""><h1>Choose new video</h1><p>Samples. The last two show how cheating gets caught.</p>${msg()}<div class="vids" style="margin-top:12px">${vids.map(([n],i)=>`<button data-vid="${i}" class="${s.used.includes(i)?'used':''}">${n}${s.used.includes(i)?' (used)':''}</button>`).join('')}</div><button class="big push" data-go="post">Cancel</button></main>`,
+tiktok:()=>`<main class=""><h1>You're in TikTok</h1><p>This is where you'd upload, add your product link and post.</p>${dial()}<p>The timer is sped up here: ${s.min} minutes takes about ${s.min*60/SPEED} seconds.</p><button class="big push" data-done>I posted, lock it</button></main>`,
+brief:()=>`<main class=""><h1>Trend Brief</h1><p>Made-up examples. The real one would use real videos, 10 at most.</p>${brief.map(b=>`<article><p style="margin:0">${b[0]}</p><b>${b[1]}</b><p>${b[2]}</p><p>Film this: ${b[3]}</p></article>`).join('')}<h2 style="margin-top:20px">That's it. Go film.</h2></main>${nav()}`,
+rules:()=>`<main class=""><h1>Rules</h1><section><div class="row"><span>Minutes per pass</span><button data-n="nm,-1" aria-label="Fewer minutes">−</button><strong>${s.nm}</strong><button data-n="nm,1" aria-label="More minutes">+</button></div><div class="row"><span>Passes a day</span><button data-n="nc,-1" aria-label="Fewer passes">−</button><strong>${s.nc}</strong><button data-n="nc,1" aria-label="More passes">+</button></div><p>Up to ${s.nm*s.nc} minutes a day. Stricter starts now. Looser takes 24 hours.</p><button class="big" data-save>Save limits</button>${msg()}</section>
+<section><h2>Unlock early</h2><p>Someone you trust picks a 6-digit key and keeps it from you.</p><input id="key-guess" inputmode="numeric" maxlength="6" placeholder="Try to guess it" aria-label="Key"><button class="big" data-key>Open for 15 min</button><button class="big alt" data-wait>${s.ask?'Asked. Ready in 24 hours':'No key? Wait 24 hours'}</button></section></main>${nav()}`};
 function draw(){app.innerHTML='<div id="note">Demo only. It doesn\'t lock your real TikTok.</div>'+V[s.v]()}
 function go(v,m=''){s.v=v;s.msg=m;draw()}
 function lock(m){clearInterval(timer);s.left=0;go('post',m)}
 function run(){clearInterval(timer);let last=Date.now();timer=setInterval(()=>{const n=Date.now();s.left-=(n-last)/1000*SPEED;last=n;
 if(s.left<=0){const inTT=s.v==='tiktok';clearInterval(timer);s.left=0;if(inTT)go('shield');else draw();return}
-const t=document.getElementById('t');if(t)t.textContent=mmss(s.left)},250)}
+const t=document.getElementById('t');if(t){t.textContent=mmss(s.left);const f=s.left/(s.min*60)*72;document.querySelectorAll('.k').forEach((k,i)=>k.setAttribute('opacity',i<f?1:.16))}},250)}
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.go)go(d.go);
 else if('tt'in d)go(s.left>0?'tiktok':'shield');
 else if('done'in d)lock('Locked. Nice, go film the next one.');
-else if(d.vid){const i=+d.vid;if(s.used.includes(i))go('pick','You already used that video. Pick a new one.');else if(s.used.length>=s.cap)go('pick',"That's every pass for today. Back tomorrow.");else{s.used.push(i);s.left=s.min*60;go('post');run()}}
+else if(d.vid){const i=+d.vid;if(i===4)go('pick',"That's an old video. Passes are for new ones.");else if(i===5)go('pick','That one came from TikTok. Make a new one.');else if(s.used.includes(i))go('pick',"You already used that video. Trimming it doesn't count.");else if(s.used.length>=s.cap)go('pick',"That's every pass for today. Back tomorrow.");else{s.used.push(i);s.left=s.min*60;go('post');run()}}
 else if(d.n){const[k,x]=d.n.split(',');s[k]=Math.min(k==='nm'?15:30,Math.max(1,s[k]+ +x));s.msg='';draw()}
 else if('save'in d){if(s.nm>s.min||s.nc>s.cap)s.msg='Looser limits start in 24 hours. Until then, nothing changes.';else{s.min=s.nm;s.cap=s.nc;s.msg='Stricter limits are on now.'}draw()}
 else if('key'in d){s.msg='Wrong key. After 5 wrong tries it stops for an hour.';draw()}

@@ -16,10 +16,10 @@ targets:
     type: application
     platform: iOS
     sources: [App, Shared]
-    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: com.izaiahwest.postpass } }
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: com.izaiahwest.postpass, ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon } }
     info:
       path: Generated/App-Info.plist
-      properties: { CFBundleDisplayName: Post Pass, UIRequiresFullScreen: true, UILaunchScreen: {}, UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait] }
+      properties: { CFBundleDisplayName: Post Pass, UIRequiresFullScreen: true, UILaunchScreen: { UIColorName: Launch }, UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait] }
     entitlements: &ent
       path: Generated/App.entitlements
       properties:
