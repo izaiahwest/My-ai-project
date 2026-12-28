@@ -47,3 +47,5 @@ Newest at the bottom. Format: date: decision (why).
 - Our defaults, not his numbers yet: 4 min per pass, 15 passes a day, 24-hour wait for looser rules.
 - 2026-12-28: **No $99 Apple account or Xcode download until he knows Post Pass is good** (his call). Free proof first: a tap-through demo (blocker/demo/). Proposed next: a video about the idea to see if affiliates want it.
 - 2026-12-28: Post Pass look = **dark, clean, expensive** (his words). True black, platinum, one watch-style dial. Replaces the red storefront. Passes need a **new** video: old, reused, trimmed or saved-from-TikTok clips are refused.
+- 2026-12-28: Post Pass priority #1 = **strict, no budging**, with a limit on TikTok itself and Brick-style emergency unlocks (his call). Still nothing paid. Our starting numbers: 60 min a day, 3 emergencies, each back after 30 days.
+- 2026-12-28: The core promise in his words: "post real quick, but not the ability to just continue scrolling." He wants to be interviewed to shape it for TikTok Shop affiliates.

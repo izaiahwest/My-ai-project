@@ -3,36 +3,40 @@ import Foundation
 /// The rules the creator lives by. "Looser" means more TikTok time.
 public struct Rules: Codable, Equatable, Sendable {
     public var passMinutes: Int
-    public var dailyCap: Int
-    public init(passMinutes: Int = 4, dailyCap: Int = 15) {
+    public var dailyMinutes: Int
+    public init(passMinutes: Int = 4, dailyMinutes: Int = 60) {
         self.passMinutes = min(max(passMinutes, 1), 15)
-        self.dailyCap = min(max(dailyCap, 1), 30)
+        self.dailyMinutes = min(max(dailyMinutes, 5), 120)
     }
     public func isLooser(than other: Rules) -> Bool {
-        passMinutes > other.passMinutes || dailyCap > other.dailyCap
+        passMinutes > other.passMinutes || dailyMinutes > other.dailyMinutes
     }
-    public var maxMinutesPerDay: Int { passMinutes * dailyCap }
 }
 
 public enum PassError: Error, Equatable {
-    case alreadyOpen, videoAlreadyUsed, dailyCapReached, clockMovedBack
-    case noKey, wrongKey, tooManyTries(until: Date), waitNotOver(until: Date), noRequest
+    case alreadyOpen, videoAlreadyUsed, dailyLimitReached, clockMovedBack
+    case noKey, wrongKey, tooManyTries(until: Date)
+    case sealed(until: Date), noEmergencies(next: Date)
 }
 
 /// All decisions live here, with no Apple frameworks, so they can be tested anywhere.
 public struct Engine: Codable, Equatable, Sendable {
     public static let waitForLoosening: TimeInterval = 24 * 3600
-    public static let keyUnlockMinutes = 15
+    public static let earlyUnlockMinutes = 15
+    public static let maxEmergencies = 3
+    public static let emergencyRefill: TimeInterval = 30 * 24 * 3600
     static let maxTries = 5
     static let triesLockout: TimeInterval = 3600
+
+    struct Visit: Codable, Equatable, Sendable { var start: Date; var end: Date; var isPass: Bool }
 
     public private(set) var rules = Rules()
     public private(set) var pendingRules: Rules?
     public private(set) var pendingRulesAt: Date?
-    public private(set) var openUntil: Date?
-    public private(set) var passes: [Date] = []
+    public private(set) var sealedUntil: Date?
     public private(set) var usedVideos: Set<String> = []
-    public private(set) var unlockReadyAt: Date?
+    private var visits: [Visit] = []
+    private var emergencies: [Date] = []
     private var keyHash: String?
     private var wrongTries = 0
     private var lockedOutUntil: Date?
@@ -40,25 +44,24 @@ public struct Engine: Codable, Equatable, Sendable {
 
     public init() {}
 
-    public var hasKey: Bool { keyHash != nil }
+    // MARK: Open or locked
 
-    public func isOpen(now: Date) -> Bool {
-        guard let openUntil else { return false }
-        return now < openUntil
-    }
+    public var openUntil: Date? { visits.last?.end }
+    /// Full length of the latest visit, for drawing the dial.
+    public var openLength: TimeInterval { visits.last.map { $0.end.timeIntervalSince($0.start) } ?? 0 }
+
+    public func isOpen(now: Date) -> Bool { openUntil.map { now < $0 } ?? false }
 
     /// Used by the background extension. Allows for iOS calling a few seconds early.
     public func shouldLock(now: Date, tolerance: TimeInterval = 30) -> Bool {
-        guard let openUntil else { return true }
-        return openUntil <= now.addingTimeInterval(tolerance)
+        openUntil.map { $0 <= now.addingTimeInterval(tolerance) } ?? true
     }
 
-    public func passesToday(now: Date, calendar: Calendar = .current) -> Int {
-        passes.filter { calendar.isDate($0, inSameDayAs: now) }.count
-    }
-
-    public func passesLeft(now: Date, calendar: Calendar = .current) -> Int {
-        max(0, rules.dailyCap - passesToday(now: now, calendar: calendar))
+    /// Seconds of today's TikTok limit still unused. Locking early gives the rest back.
+    public func secondsLeft(now: Date, calendar: Calendar = .current) -> TimeInterval {
+        let used = visits.filter { $0.isPass && calendar.isDate($0.start, inSameDayAs: now) }
+            .reduce(0) { $0 + $1.end.timeIntervalSince($1.start) }
+        return max(0, Double(rules.dailyMinutes) * 60 - used)
     }
 
     /// Call when the app opens: notes the time and applies rule changes whose wait is over.
@@ -72,28 +75,85 @@ public struct Engine: Codable, Equatable, Sendable {
         }
     }
 
-    /// One finished video = one pass.
+    /// One new video = one pass, never past the daily limit.
     public mutating func startPass(videoID: String, now: Date, calendar: Calendar = .current) throws {
         try tick(now: now)
         guard !isOpen(now: now) else { throw PassError.alreadyOpen }
         guard !usedVideos.contains(videoID) else { throw PassError.videoAlreadyUsed }
-        guard passesLeft(now: now, calendar: calendar) > 0 else { throw PassError.dailyCapReached }
+        let left = secondsLeft(now: now, calendar: calendar)
+        guard left >= 60 else { throw PassError.dailyLimitReached }
         usedVideos.insert(videoID)
-        passes.append(now)
-        openUntil = now.addingTimeInterval(Double(rules.passMinutes) * 60)
+        visits.append(Visit(start: now, end: now.addingTimeInterval(min(left, Double(rules.passMinutes) * 60)), isPass: true))
     }
 
-    public mutating func endPass() { openUntil = nil }
-
-    // MARK: Outside key
-
-    /// The first key is free to set. Replacing it needs the old one.
-    public mutating func setKey(hash: String, currentHash: String? = nil, now: Date) throws {
-        if keyHash != nil { try checkKey(hash: currentHash ?? "", now: now) }
-        keyHash = hash
+    public mutating func endVisit(now: Date) {
+        guard isOpen(now: now), let last = visits.indices.last else { return }
+        visits[last].end = max(visits[last].start, now)
     }
 
-    public mutating func checkKey(hash: String, now: Date) throws {
+    private mutating func openEarly(now: Date) {
+        endVisit(now: now)
+        visits.append(Visit(start: now, end: now.addingTimeInterval(Double(Self.earlyUnlockMinutes) * 60), isPass: false))
+    }
+
+    // MARK: Seal
+
+    public func isSealed(now: Date) -> Bool { sealedUntil.map { now < $0 } ?? false }
+
+    /// Can be made longer, never shorter. A key can only be set here, the first time,
+    /// so nobody can hand themselves one later.
+    public mutating func seal(days: Int, keyHash newKey: String? = nil, now: Date) throws {
+        try tick(now: now)
+        if sealedUntil == nil { keyHash = newKey }
+        sealedUntil = max(sealedUntil ?? now, now.addingTimeInterval(Double(days) * 24 * 3600))
+        pendingRules = nil
+        pendingRulesAt = nil
+    }
+
+    /// Stricter rules apply now. Looser ones are refused while sealed, and wait 24 hours after that.
+    public mutating func change(to new: Rules, now: Date) throws {
+        try tick(now: now)
+        if new.isLooser(than: rules) {
+            if isSealed(now: now), let sealedUntil { throw PassError.sealed(until: sealedUntil) }
+            pendingRules = new
+            pendingRulesAt = now.addingTimeInterval(Self.waitForLoosening)
+        } else {
+            rules = new
+            pendingRules = nil
+            pendingRulesAt = nil
+        }
+    }
+
+    /// Removing a locked app: refused while sealed, unless the key holder says yes.
+    public mutating func allowRemovingApps(hash: String?, now: Date) throws {
+        try tick(now: now)
+        if keyHash != nil, let hash { return try checkKey(hash: hash, now: now) }
+        if isSealed(now: now), let sealedUntil { throw PassError.sealed(until: sealedUntil) }
+    }
+
+    // MARK: Emergency unlocks
+
+    /// Three to start. A used one comes back after 30 days.
+    public func emergenciesLeft(now: Date) -> Int {
+        Self.maxEmergencies - emergencies.filter { now < $0.addingTimeInterval(Self.emergencyRefill) }.count
+    }
+
+    public mutating func useEmergency(now: Date) throws {
+        try tick(now: now)
+        guard !isOpen(now: now) else { throw PassError.alreadyOpen }
+        guard emergenciesLeft(now: now) > 0 else {
+            let recent = emergencies.suffix(Self.maxEmergencies)
+            throw PassError.noEmergencies(next: (recent.first ?? now).addingTimeInterval(Self.emergencyRefill))
+        }
+        emergencies.append(now)
+        openEarly(now: now)
+    }
+
+    // MARK: Outside key (optional)
+
+    public var hasKey: Bool { keyHash != nil }
+
+    mutating func checkKey(hash: String, now: Date) throws {
         guard let keyHash else { throw PassError.noKey }
         if let until = lockedOutUntil {
             if now < until { throw PassError.tooManyTries(until: until) }
@@ -111,33 +171,6 @@ public struct Engine: Codable, Equatable, Sendable {
     public mutating func unlockWithKey(hash: String, now: Date) throws {
         try tick(now: now)
         try checkKey(hash: hash, now: now)
-        openUntil = now.addingTimeInterval(Double(Self.keyUnlockMinutes) * 60)
-    }
-
-    /// No key around: ask now, wait 24 hours, get one 15-minute unlock.
-    public mutating func requestSlowUnlock(now: Date) throws {
-        try tick(now: now)
-        if unlockReadyAt == nil { unlockReadyAt = now.addingTimeInterval(Self.waitForLoosening) }
-    }
-
-    public mutating func claimSlowUnlock(now: Date) throws {
-        try tick(now: now)
-        guard let ready = unlockReadyAt else { throw PassError.noRequest }
-        guard now >= ready else { throw PassError.waitNotOver(until: ready) }
-        unlockReadyAt = nil
-        openUntil = now.addingTimeInterval(Double(Self.keyUnlockMinutes) * 60)
-    }
-
-    /// Stricter rules apply now. Looser rules wait 24 hours.
-    public mutating func change(to new: Rules, now: Date) throws {
-        try tick(now: now)
-        if new.isLooser(than: rules) {
-            pendingRules = new
-            pendingRulesAt = now.addingTimeInterval(Self.waitForLoosening)
-        } else {
-            rules = new
-            pendingRules = nil
-            pendingRulesAt = nil
-        }
+        openEarly(now: now)
     }
 }

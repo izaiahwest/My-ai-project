@@ -23,6 +23,8 @@ struct SetupView: View {
     @State private var picking = false
     @State private var selection = Shared.selection
     @State private var pin = ""
+    @State private var days = 30
+    @State private var confirming = false
     var body: some View {
         Page(title: "Set up Post Pass") {
             Card {
@@ -35,14 +37,27 @@ struct SetupView: View {
                     .buttonStyle(QuietButton()).disabled(!model.authorized)
             }
             Card {
-                Step(title: "Hand over the key", detail: "Someone you trust picks 6 digits and doesn't tell you.", done: false)
+                Step(title: "Seal it", detail: "Until this ends, nothing can be loosened. You get \(Engine.maxEmergencies) emergency unlocks.", done: false)
+                DaysPicker(days: $days)
                 KeyField(text: $pin)
-                Button("Seal it") { model.setKey(pin); pin = "" }.buttonStyle(MainButton())
-                    .disabled(!model.hasApps || pin.count != 6 || !pin.allSatisfy(\.isNumber))
+                Text("Optional. Someone you trust types 6 digits and doesn't tell you. Skip it to go without a key.")
+                    .font(.subheadline).foregroundStyle(Look.soft)
+                Button("Seal for \(days) days") { confirming = true }.buttonStyle(MainButton())
+                    .disabled(!model.hasApps || !(pin.isEmpty || (pin.count == 6 && pin.allSatisfy(\.isNumber))))
+                    .confirmationDialog("Seal for \(days) days? You can't undo this.", isPresented: $confirming, titleVisibility: .visible) {
+                        Button("Seal it", role: .destructive) { model.seal(days: days, pin: pin); pin = "" }
+                    }
             }
         }
         .familyActivityPicker(isPresented: $picking, selection: $selection)
         .onChange(of: picking) { _, open in if !open { model.choose(selection) } }
+    }
+}
+
+struct DaysPicker: View {
+    @Binding var days: Int
+    var body: some View {
+        Picker("Days", selection: $days) { ForEach([7, 30, 90], id: \.self) { Text("\($0) days") } }.pickerStyle(.segmented)
     }
 }
 
@@ -92,17 +107,21 @@ struct PassView: View {
             VStack(spacing: 0) {
                 Spacer()
                 Dial(open: open, left: model.engine.openUntil?.timeIntervalSince(context.date) ?? 0,
-                     total: Double(model.engine.rules.passMinutes) * 60)
+                     total: model.engine.openLength)
                 Spacer()
                 VStack(spacing: 8) {
                     Text(open ? "TikTok is open" : "TikTok is locked").font(.system(size: 30, weight: .light))
-                    Text(open ? "Post it, then get out."
-                         : "A new video opens it for \(model.engine.rules.passMinutes) minutes.\n\(model.engine.passesLeft(now: context.date)) passes left today.")
+                    Text(open ? "Post it, then get out. Locking early saves your minutes."
+                         : "A new video opens it for \(model.engine.rules.passMinutes) minutes.\n\(Int(model.engine.secondsLeft(now: context.date) / 60)) minutes left today.")
                         .foregroundStyle(Look.soft).multilineTextAlignment(.center)
                 }
                 Spacer()
                 if open {
-                    Button("I posted, lock it") { model.finishPass() }.buttonStyle(MainButton())
+                    if let video = model.toPost {
+                        // Goes through the share sheet, so TikTok should open on the post screen, not the feed.
+                        ShareLink(item: video) { Text("Send to TikTok") }.buttonStyle(MainButton()).padding(.bottom, 12)
+                    }
+                    Button("I posted, lock it") { model.finishPass() }.buttonStyle(QuietButton())
                 } else {
                     PhotosPicker(selection: $item, matching: .videos, preferredItemEncoding: .current) {
                         Text(loading ? "Checking your video" : "Choose new video")
@@ -154,62 +173,91 @@ struct BriefView: View {
 struct RulesView: View {
     @EnvironmentObject var model: Model
     @State private var minutes = 4
-    @State private var cap = 15
+    @State private var daily = 60
+    @State private var days = 30
     @State private var pin = ""
     @State private var picking = false
+    @State private var confirmingEmergency = false
+    @State private var confirmingSeal = false
     @State private var selection = Shared.selection
     var body: some View {
+        let sealed = model.engine.isSealed(now: .now)
         Page(title: "Rules") {
             Card {
-                Dialer(label: "Minutes per pass", value: $minutes, range: 1...15)
+                Dialer(label: "Minutes a day", value: $daily, range: 5...120, by: 5)
                 Look.line.frame(height: 1)
-                Dialer(label: "Passes a day", value: $cap, range: 1...30)
+                Dialer(label: "Minutes a video", value: $minutes, range: 1...15, by: 1)
                 Group {
                     if let at = model.engine.pendingRulesAt {
                         Text("Looser limits start \(at.formatted(date: .abbreviated, time: .shortened)).")
-                    } else { Text("Up to \(minutes * cap) minutes a day. Stricter starts now. Looser takes 24 hours.") }
+                    } else { Text(sealed ? "Sealed. You can only make these stricter." : "Stricter starts now. Looser takes 24 hours.") }
                 }.font(.subheadline).foregroundStyle(Look.soft)
-                if Rules(passMinutes: minutes, dailyCap: cap) != model.engine.rules {
-                    Button("Save limits") { model.change(to: Rules(passMinutes: minutes, dailyCap: cap)) }.buttonStyle(MainButton())
+                if Rules(passMinutes: minutes, dailyMinutes: daily) != model.engine.rules {
+                    Button("Save limits") { model.change(to: Rules(passMinutes: minutes, dailyMinutes: daily)); show() }.buttonStyle(MainButton())
                 }
             }
             Card {
-                Text("Unlock early").font(.system(size: 20, weight: .medium))
-                KeyField(text: $pin)
-                Button("Open for 15 minutes") { model.unlock(pin: pin); pin = "" }.buttonStyle(QuietButton()).disabled(pin.isEmpty)
-                if let ready = model.engine.unlockReadyAt {
-                    Button("Use my unlock, ready \(ready.formatted(date: .omitted, time: .shortened))") { model.claimSlowUnlock() }.buttonStyle(QuietButton())
-                } else {
-                    Button("No key? Wait 24 hours") { model.requestSlowUnlock() }.buttonStyle(QuietButton())
+                let left = model.engine.emergenciesLeft(now: .now)
+                HStack {
+                    Text("Emergency unlocks").font(.system(size: 20, weight: .medium))
+                    Spacer()
+                    ForEach(0..<Engine.maxEmergencies, id: \.self) { i in
+                        Circle().fill(i < left ? Look.text : .clear).overlay(Circle().strokeBorder(Look.soft)).frame(width: 12, height: 12)
+                    }
+                }.accessibilityElement(children: .ignore).accessibilityLabel("\(left) emergency unlocks left")
+                Text("Opens TikTok for \(Engine.earlyUnlockMinutes) minutes. A used one takes 30 days to come back.").foregroundStyle(Look.soft)
+                Button("Use an emergency unlock") { confirmingEmergency = true }.buttonStyle(QuietButton()).disabled(left == 0)
+                    .confirmationDialog("Is this a real emergency? You have \(left) left.", isPresented: $confirmingEmergency, titleVisibility: .visible) {
+                        Button("Use one", role: .destructive) { model.useEmergency() }
+                    }
+            }
+            Card {
+                Text("Seal").font(.system(size: 20, weight: .medium))
+                if let end = model.engine.sealedUntil {
+                    Text(sealed ? "Sealed until \(end.formatted(date: .long, time: .shortened))." : "Your seal ended.").foregroundStyle(Look.soft)
+                }
+                DaysPicker(days: $days)
+                Button("Seal for \(days) days from now") { confirmingSeal = true }.buttonStyle(QuietButton())
+                    .confirmationDialog("A seal can get longer, never shorter.", isPresented: $confirmingSeal, titleVisibility: .visible) {
+                        Button("Seal for \(days) days", role: .destructive) { model.seal(days: days) }
+                    }
+            }
+            if model.engine.hasKey {
+                Card {
+                    Text("Key holder").font(.system(size: 20, weight: .medium))
+                    KeyField(text: $pin)
+                    Button("Open for \(Engine.earlyUnlockMinutes) minutes") { model.unlock(pin: pin); pin = "" }.buttonStyle(QuietButton()).disabled(pin.isEmpty)
                 }
             }
             Card {
                 Text("Locked apps").font(.system(size: 20, weight: .medium))
-                Text("Add any time. To remove one, type the key above first.").foregroundStyle(Look.soft)
+                Text(model.engine.hasKey ? "Add any time. Removing one needs the key, typed above." : "Add any time. You can't remove one while sealed.").foregroundStyle(Look.soft)
                 Button("Change apps") { selection = Shared.selection; picking = true }.buttonStyle(QuietButton())
             }
         }
         .familyActivityPicker(isPresented: $picking, selection: $selection)
         .onChange(of: picking) { _, open in if !open { model.choose(selection, pin: pin); pin = "" } }
-        .onAppear { minutes = model.engine.rules.passMinutes; cap = model.engine.rules.dailyCap }
+        .onAppear(perform: show)
     }
+    private func show() { minutes = model.engine.rules.passMinutes; daily = model.engine.rules.dailyMinutes }
 }
 
 struct Dialer: View {
     var label: String
     @Binding var value: Int
     var range: ClosedRange<Int>
+    var by: Int
     var body: some View {
         HStack(spacing: 14) {
             Text(label)
             Spacer()
-            step("minus", -1)
+            step("minus", -by)
             Text("\(value)").font(.system(size: 30, weight: .light)).monospacedDigit().frame(minWidth: 40)
-            step("plus", 1)
+            step("plus", by)
         }
     }
-    private func step(_ icon: String, _ by: Int) -> some View {
-        Button { value = min(max(value + by, range.lowerBound), range.upperBound) } label: {
+    private func step(_ icon: String, _ change: Int) -> some View {
+        Button { value = min(max(value + change, range.lowerBound), range.upperBound) } label: {
             Image(systemName: icon).font(.system(size: 15, weight: .medium)).frame(width: 44, height: 44)
                 .overlay(Circle().strokeBorder(Look.line)).contentShape(.circle)
         }.accessibilityLabel("\(label) \(icon)")

@@ -28,6 +28,8 @@ final class Model: ObservableObject {
     @Published private(set) var authorized = AuthorizationCenter.shared.authorizationStatus == .approved
     @Published private(set) var hasApps = Model.count(Shared.selection) > 0
     @Published var message: String?
+    /// The video that opened this pass, kept only until TikTok locks again.
+    @Published private(set) var toPost: URL?
 
     /// Screenshots only: opens the main screens without locking anything.
     #if DEBUG
@@ -36,7 +38,7 @@ final class Model: ObservableObject {
     static let demo = false
     #endif
 
-    var ready: Bool { Model.demo || (authorized && hasApps && engine.hasKey) }
+    var ready: Bool { Model.demo || (authorized && hasApps && engine.sealedUntil != nil) }
 
     static func count(_ s: FamilyActivitySelection) -> Int {
         s.applicationTokens.count + s.categoryTokens.count + s.webDomainTokens.count
@@ -49,7 +51,7 @@ final class Model: ObservableObject {
         }
         authorized = AuthorizationCenter.shared.authorizationStatus == .approved
         attempt { try $0.tick(now: .now) }
-        if ready, !engine.isOpen(now: .now) { Lock.close() }
+        if ready, !engine.isOpen(now: .now) { Lock.close(); dropVideo() }
     }
 
     func authorize() async {
@@ -60,30 +62,40 @@ final class Model: ObservableObject {
         refresh()
     }
 
-    /// Adding apps is always fine. Removing any needs the key.
+    /// Adding apps is always fine. Removing any is refused while sealed.
     func choose(_ new: FamilyActivitySelection, pin: String? = nil) {
         let old = Shared.selection
         let removes = !old.applicationTokens.isSubset(of: new.applicationTokens)
             || !old.categoryTokens.isSubset(of: new.categoryTokens)
             || !old.webDomainTokens.isSubset(of: new.webDomainTokens)
-        if removes && engine.hasKey {
-            guard attempt({ try $0.checkKey(hash: Shared.hash(pin ?? ""), now: .now) }) else { return }
+        if removes && engine.sealedUntil != nil {
+            let hash = (pin ?? "").isEmpty ? nil : Shared.hash(pin!)
+            guard attempt({ try $0.allowRemovingApps(hash: hash, now: .now) }) else { return }
         }
         Shared.selection = new
         hasApps = Model.count(new) > 0
         refresh()
     }
 
-    func setKey(_ pin: String) { Shared.markSetUp(); attempt { try $0.setKey(hash: Shared.hash(pin), now: .now) }; refresh() }
+    func seal(days: Int, pin: String = "") {
+        Shared.markSetUp()
+        attempt { try $0.seal(days: days, keyHash: pin.isEmpty ? nil : Shared.hash(pin), now: .now) }
+        refresh()
+    }
     func change(to rules: Rules) { attempt { try $0.change(to: rules, now: .now) } }
-    func requestSlowUnlock() { attempt { try $0.requestSlowUnlock(now: .now) } }
     func unlock(pin: String) { open { try $0.unlockWithKey(hash: Shared.hash(pin), now: .now) } }
-    func claimSlowUnlock() { open { try $0.claimSlowUnlock(now: .now) } }
+    func useEmergency() { open { try $0.useEmergency(now: .now) } }
+    func finishPass() { attempt { $0.endVisit(now: .now) }; Lock.close(); dropVideo() }
 
-    func finishPass() { attempt { $0.endPass() }; Lock.close() }
+    private func dropVideo() {
+        if let toPost { try? FileManager.default.removeItem(at: toPost) }
+        toPost = nil
+    }
+
 
     func startPass(video url: URL) async {
-        defer { try? FileManager.default.removeItem(at: url) }
+        dropVideo()
+        defer { if toPost != url { try? FileManager.default.removeItem(at: url) } }
         do {
             let used = PrintBook.load()
             let setUpAt = Shared.setUpAt
@@ -94,7 +106,7 @@ final class Model: ObservableObject {
             }.value
             if let problem { message = Model.explain(problem); return }
             open { try $0.startPass(videoID: id, now: .now) }
-            if engine.isOpen(now: .now) { PrintBook.save(used + [facts.print]) }
+            if engine.isOpen(now: .now) { PrintBook.save(used + [facts.print]); toPost = url }
         } catch {
             message = error is VideoProblem ? Model.explain(error) : "Couldn't read that video. Try again."
         }
@@ -166,13 +178,13 @@ final class Model: ObservableObject {
         switch error as? PassError {
         case .alreadyOpen: return "TikTok is already open."
         case .videoAlreadyUsed: return "You already used that video. Pick a new one."
-        case .dailyCapReached: return "That's every pass for today. Back tomorrow."
+        case .dailyLimitReached: return "That's your TikTok time for today. Back tomorrow."
         case .clockMovedBack: return "The phone's clock went backwards. Set it back to automatic."
         case .noKey: return "No key is set."
         case .wrongKey: return "Wrong key."
         case .tooManyTries(let d): return "Too many tries. Try again \(time(d))."
-        case .waitNotOver(let d): return "Not yet. Ready \(time(d))."
-        case .noRequest: return "Ask for an unlock first."
+        case .sealed(let d): return "Sealed until \(time(d)). No changes before then."
+        case .noEmergencies(let d): return "No emergency unlocks left. The next one comes back \(time(d))."
         case nil: return "Something went wrong."
         }
     }

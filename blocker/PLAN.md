@@ -24,15 +24,21 @@
 2. Trend Brief and outside key.
 3. About 10 affiliates test it. Then price it. App Store release needs a paid Apple developer account and Apple's approval for its Screen Time tools.
 
-## Built (v0.1, in `PostPass/`)
-- Locked by default. One finished video = one pass (4 min, 15 a day; both adjustable). A video file works once.
-- Stricter limits start now, looser ones wait 24 hours. Key held by someone else opens 15 min; no key = 24-hour wait.
+## Built (v0.3, in `PostPass/`)
+- **Daily TikTok limit in minutes** (60 to start), split into passes (4 min). Locking early gives unused time back.
+- **One new video = one pass.** Refused: reused (even trimmed or re-exported), older than 7 days, saved from TikTok with a watermark, still image, sideways, under 6 s. New words in the same spot still count as new. Gap: someone else's video with no watermark and no date.
+- **Send to TikTok:** hands the video over through the share sheet, to skip the feed.
+- **Seal:** 7, 30 or 90 days. Nothing gets looser until it ends. It can be made longer, never shorter.
+- **3 emergency unlocks**, 15 min each. A used one comes back after 30 days.
+- **Key holder** (optional), only at setup, so you can't hand yourself a key later.
 - Trend Brief screen, max 10 items. Empty until we feed it real videos.
-- Rules engine has tests. **Not yet run on a real iPhone.**
+- **Not yet run on a real iPhone.** Needs the paid Apple account, which he doesn't want yet.
+- Free lock for now: LOCK-TODAY.md.
 
 ## Check on his iPhone
 - [ ] TikTok re-locks on time with Post Pass closed, and after a restart.
 - [ ] tiktok.com is blocked in Safari (developers report that filter can miss Safari; if so, also pick the website in the app picker).
+- [ ] Send to TikTok opens the post screen, not the feed, and product links can be added there.
 - [ ] Deleting Post Pass while locked.
 - [ ] Turning off Post Pass under Settings > Screen Time. **Known hole:** developers report iPhone doesn't ask for the Screen Time passcode here. Backstop: Apple's own daily TikTok limit, passcode held by the same person.
 
@@ -40,6 +46,5 @@
 - Paid Apple developer account, plus Apple's approval for Family Controls distribution (needed for TestFlight too). Developers report anywhere from 24 hours to months, and extensions can lag. Apply first.
 
 ## Open
-- Who holds the key?
 - He thinks Shop links can only be added in the main TikTok app (not confirmed). Post Pass works either way.
 - iPhone only, or Android later?
