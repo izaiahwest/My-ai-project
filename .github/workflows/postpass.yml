@@ -2,7 +2,9 @@ name: Post Pass build
 on:
   push:
     paths: ["blocker/PostPass/**", ".github/workflows/postpass.yml"]
-concurrency: { group: postpass-${{ github.ref }}, cancel-in-progress: true }
+concurrency:
+  group: postpass-${{ github.ref }}
+  cancel-in-progress: true
 permissions: { contents: read }
 jobs:
   rules:
