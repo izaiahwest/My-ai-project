@@ -2,7 +2,7 @@
 # Mac only: makes small real videos with real speech for RealVideoTests. Usage: make-test-videos.sh OUT_DIR
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"; mkdir -p "$1"; cd "$1"
-f() { ffmpeg -v error -y "$@"; }
+f() { "${FFMPEG:-ffmpeg}" -v error -y "$@"; }
 say -o one.aiff "Stop buying boring gifts. This little printer makes stickers from your phone, and my whole family fought over it on Christmas morning. It is on sale right now."
 say -o two.aiff "I was so wrong about this thing. I thought it was junk. Then my car was clean in five minutes, and now I keep one in every single room of the house."
 bg="testsrc2=size=720x1280:rate=30"

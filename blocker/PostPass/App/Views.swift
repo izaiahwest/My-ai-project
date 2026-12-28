@@ -57,8 +57,11 @@ struct HomeView: View {
     var body: some View {
         TabView(selection: $tab) {
             PassView().tabItem { Label("Post", systemImage: "paperplane.fill") }.tag("post")
+                .toolbarBackground(Look.pale, for: .tabBar).toolbarBackground(.visible, for: .tabBar)
             BriefView().tabItem { Label("Brief", systemImage: "list.bullet") }.tag("brief")
+                .toolbarBackground(Look.pale, for: .tabBar).toolbarBackground(.visible, for: .tabBar)
             RulesView().tabItem { Label("Rules", systemImage: "lock.fill") }.tag("rules")
+                .toolbarBackground(Look.pale, for: .tabBar).toolbarBackground(.visible, for: .tabBar)
         }
     }
 }

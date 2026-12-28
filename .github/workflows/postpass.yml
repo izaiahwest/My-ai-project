@@ -16,8 +16,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: brew install ffmpeg
-      - run: ./make-test-videos.sh "$RUNNER_TEMP/videos"
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install imageio-ffmpeg==0.6.0
+          export FFMPEG="$("$RUNNER_TEMP/v/bin/python" -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')"
+          ./make-test-videos.sh "$RUNNER_TEMP/videos"
         working-directory: blocker/PostPass/Core
       - run: TEST_VIDEOS="$RUNNER_TEMP/videos" swift test
         working-directory: blocker/PostPass/Core
