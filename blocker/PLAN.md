@@ -38,7 +38,7 @@
 - Would pay once or monthly "if it actually worked", meaning it cut his time.
 
 ## Built (v0.3, in `PostPass/`)
-- **Daily TikTok limit in minutes** (30 to start), split into passes (2 min). Locking early gives unused time back.
+- **No daily cap.** Every new video earns 2 minutes, so a big posting day never locks him out. The app shows minutes used today.
 - **One new video = one pass.** Refused: reused (even trimmed or re-exported), older than 7 days, saved from TikTok with a watermark, still image, sideways, under 6 s. New words in the same spot still count as new. Gap: someone else's video with no watermark and no date.
 - **Send to TikTok:** hands the video over through the share sheet, to skip the feed.
 - **Leave TikTok and it locks:** a "Lock TikTok now" action that an iPhone automation runs when TikTok closes. One "Not done? Go back" per pass, with no extra time.

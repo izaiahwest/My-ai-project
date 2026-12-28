@@ -2,6 +2,7 @@ name: Post Pass build
 on:
   push:
     paths: ["blocker/PostPass/**", ".github/workflows/postpass.yml"]
+concurrency: { group: postpass-${{ github.ref }}, cancel-in-progress: true }
 permissions: { contents: read }
 jobs:
   rules:
@@ -25,7 +26,7 @@ jobs:
         working-directory: blocker/PostPass/Core
   build:
     runs-on: macos-15-intel
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen && xcodegen generate

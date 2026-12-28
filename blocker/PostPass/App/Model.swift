@@ -180,7 +180,6 @@ final class Model: ObservableObject {
         switch error as? PassError {
         case .alreadyOpen: return "TikTok is already open."
         case .videoAlreadyUsed: return "You already used that video. Pick a new one."
-        case .dailyLimitReached: return "That's your TikTok time for today. Back tomorrow."
         case .clockMovedBack: return "The phone's clock went backwards. Set it back to automatic."
         case .tooLateToGoBack: return "That pass is over. Pick a new video."
         case .noKey: return "No key is set."

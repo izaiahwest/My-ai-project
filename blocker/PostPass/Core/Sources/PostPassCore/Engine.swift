@@ -3,18 +3,16 @@ import Foundation
 /// The rules the creator lives by. "Looser" means more TikTok time.
 public struct Rules: Codable, Equatable, Sendable {
     public var passMinutes: Int
-    public var dailyMinutes: Int
-    public init(passMinutes: Int = 2, dailyMinutes: Int = 30) {
+    public init(passMinutes: Int = 2) {
         self.passMinutes = min(max(passMinutes, 1), 15)
-        self.dailyMinutes = min(max(dailyMinutes, 5), 120)
     }
     public func isLooser(than other: Rules) -> Bool {
-        passMinutes > other.passMinutes || dailyMinutes > other.dailyMinutes
+        passMinutes > other.passMinutes
     }
 }
 
 public enum PassError: Error, Equatable {
-    case alreadyOpen, videoAlreadyUsed, dailyLimitReached, clockMovedBack
+    case alreadyOpen, videoAlreadyUsed, clockMovedBack
     case tooLateToGoBack, noKey, wrongKey, tooManyTries(until: Date)
     case sealed(until: Date), noEmergencies(next: Date)
 }
@@ -58,11 +56,10 @@ public struct Engine: Codable, Equatable, Sendable {
         openUntil.map { $0 <= now.addingTimeInterval(tolerance) } ?? true
     }
 
-    /// Seconds of today's TikTok limit still unused. Locking early gives the rest back.
-    public func secondsLeft(now: Date, calendar: Calendar = .current) -> TimeInterval {
-        let used = visits.filter { $0.isPass && calendar.isDate($0.start, inSameDayAs: now) }
+    /// How long passes had TikTok open today. Only shown, never a limit: new videos earn the time.
+    public func secondsUsed(now: Date, calendar: Calendar = .current) -> TimeInterval {
+        visits.filter { $0.isPass && calendar.isDate($0.start, inSameDayAs: now) }
             .reduce(0) { $0 + $1.end.timeIntervalSince($1.start) }
-        return max(0, Double(rules.dailyMinutes) * 60 - used)
     }
 
     /// Call when the app opens: notes the time and applies rule changes whose wait is over.
@@ -76,16 +73,14 @@ public struct Engine: Codable, Equatable, Sendable {
         }
     }
 
-    /// One new video = one pass, never past the daily limit.
-    public mutating func startPass(videoID: String, now: Date, calendar: Calendar = .current) throws {
+    /// One new video = one pass. No daily cap, so a big posting day never locks you out of work.
+    public mutating func startPass(videoID: String, now: Date) throws {
         try tick(now: now)
         guard !isOpen(now: now) else { throw PassError.alreadyOpen }
         guard !usedVideos.contains(videoID) else { throw PassError.videoAlreadyUsed }
-        let left = secondsLeft(now: now, calendar: calendar)
-        guard left >= 60 else { throw PassError.dailyLimitReached }
         usedVideos.insert(videoID)
         goBackUntil = nil
-        visits.append(Visit(start: now, end: now.addingTimeInterval(min(left, Double(rules.passMinutes) * 60)), isPass: true))
+        visits.append(Visit(start: now, end: now.addingTimeInterval(Double(rules.passMinutes) * 60), isPass: true))
     }
 
     public mutating func endVisit(now: Date) {
@@ -107,12 +102,10 @@ public struct Engine: Codable, Equatable, Sendable {
         return now < goBackUntil
     }
 
-    public mutating func goBack(now: Date, calendar: Calendar = .current) throws {
+    public mutating func goBack(now: Date) throws {
         try tick(now: now)
         guard canGoBack(now: now), let end = goBackUntil else { throw PassError.tooLateToGoBack }
-        let left = secondsLeft(now: now, calendar: calendar)
-        guard left > 0 else { throw PassError.dailyLimitReached }
-        visits.append(Visit(start: now, end: min(end, now.addingTimeInterval(left)), isPass: true))
+        visits.append(Visit(start: now, end: end, isPass: true))
     }
 
     private mutating func openEarly(now: Date) {

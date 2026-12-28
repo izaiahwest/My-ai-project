@@ -52,3 +52,4 @@ Newest at the bottom. Format: date: decision (why).
 - 2026-12-28: From his interview: Post Pass defaults now **2 min per video, 30 min a day, 2 emergencies of 10 min**. Post Pass's edge over Brick: it always locks itself again. Key holder = his girlfriend or family.
 - 2026-12-28: FastMoss plan is cancelled and expired 2026-12-23 (0 credits). Trend Brief uses public TikTok pages plus Whisper instead, free.
 - 2026-12-28: The lock stays the main product (he corrected a pivot to a trends tool): posting has to happen on the phone because that's where product links are easiest, and he wants it to lock the moment he's done. Built lock-on-leave.
+- 2026-12-28: **Limit each TikTok trip, not the day** (some work days need more than 20 minutes). Post Pass: no daily cap, each new video earns 2 minutes. Free setup now: 3-minute auto-lock per trip, 45 minutes a day as the hard stop. He doesn't want a 7-day test, a new phone, or an old phone (he has none).

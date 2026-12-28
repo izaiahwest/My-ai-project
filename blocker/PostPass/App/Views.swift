@@ -111,8 +111,8 @@ struct PassView: View {
                 Spacer()
                 VStack(spacing: 8) {
                     Text(open ? "TikTok is open" : "TikTok is locked").font(.system(size: 30, weight: .light))
-                    Text(open ? "Post it, then get out. Locking early saves your minutes."
-                         : "A new video opens it for \(model.engine.rules.passMinutes) minutes.\n\(Int(model.engine.secondsLeft(now: context.date) / 60)) minutes left today.")
+                    Text(open ? "Post it, then get out."
+                         : "A new video opens it for \(model.engine.rules.passMinutes) minutes.\n\(Int(model.engine.secondsUsed(now: context.date) / 60)) minutes used today.")
                         .foregroundStyle(Look.soft).multilineTextAlignment(.center)
                 }
                 Spacer()
@@ -176,7 +176,6 @@ struct BriefView: View {
 struct RulesView: View {
     @EnvironmentObject var model: Model
     @State private var minutes = 2
-    @State private var daily = 30
     @State private var days = 30
     @State private var pin = ""
     @State private var picking = false
@@ -187,16 +186,14 @@ struct RulesView: View {
         let sealed = model.engine.isSealed(now: .now)
         Page(title: "Rules") {
             Card {
-                Dialer(label: "Minutes a day", value: $daily, range: 5...120, by: 5)
-                Look.line.frame(height: 1)
                 Dialer(label: "Minutes a video", value: $minutes, range: 1...15, by: 1)
                 Group {
                     if let at = model.engine.pendingRulesAt {
-                        Text("Looser limits start \(at.formatted(date: .abbreviated, time: .shortened)).")
-                    } else { Text(sealed ? "Sealed. You can only make these stricter." : "Stricter starts now. Looser takes 24 hours.") }
+                        Text("The new time starts \(at.formatted(date: .abbreviated, time: .shortened)).")
+                    } else { Text(sealed ? "No daily cap. Every new video earns its own time. Sealed, so you can only go lower." : "No daily cap. Every new video earns its own time. Lower starts now. Higher takes 24 hours.") }
                 }.font(.subheadline).foregroundStyle(Look.soft)
-                if Rules(passMinutes: minutes, dailyMinutes: daily) != model.engine.rules {
-                    Button("Save limits") { model.change(to: Rules(passMinutes: minutes, dailyMinutes: daily)); show() }.buttonStyle(MainButton())
+                if Rules(passMinutes: minutes) != model.engine.rules {
+                    Button("Save") { model.change(to: Rules(passMinutes: minutes)); show() }.buttonStyle(MainButton())
                 }
             }
             Card {
@@ -246,7 +243,7 @@ struct RulesView: View {
         .onChange(of: picking) { _, open in if !open { model.choose(selection, pin: pin); pin = "" } }
         .onAppear(perform: show)
     }
-    private func show() { minutes = model.engine.rules.passMinutes; daily = model.engine.rules.dailyMinutes }
+    private func show() { minutes = model.engine.rules.passMinutes }
 }
 
 struct Dialer: View {
