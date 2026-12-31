@@ -41,3 +41,8 @@ Newest at the bottom. Format: date: decision (why).
 - **His rules now in code:** clone audio exactly as recorded (no normalize/limit/EQ/compression; only a 2 ms click guard at cuts, `declick_ms`); straight CapCut-style split, 10 px feather, default center, moves 35-65% per turn only to show a product; real listener footage (multiple real stretches before ever repeating; repeats get flagged); settings in `clone_settings.json`; QC measures lip-sync, frames, black/frozen, clipping, words, gaps, camera moved, split crossings.
 - Pacing kept at his approved back-to-back (`turn_gap_ms` 0); adjustable.
 - He doesn't need finished videos texted when we revise; delivery = iCloud Drive › TikTok Edits (+ shown in chat).
+
+## 2026-12-31: Evidence Unseen resume script (personal, not TikTok)
+- He keeps losing his spot in the church course videos and getting logged out. Built `tools/evidence-unseen/evidence-unseen-resume.user.js`, a browser userscript: resumes video/audio, red progress bars, "Continue" button, ticks "Remember me".
+- Cause: a normal login there lasts 2 hours, and the site uses a plain Vimeo player that saves nothing.
+- Tested on the site's real public pages with a stand-in for the Vimeo player. Not yet tried on the live player or the members-only audio pages. Spots are saved per browser and don't sync between devices.
