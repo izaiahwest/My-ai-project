@@ -1,12 +1,13 @@
 // ==UserScript==
 // @name         Evidence Unseen: resume where I left off
 // @namespace    evidence-unseen-resume
-// @version      1.0
+// @version      1.1
 // @description  Remembers your spot in every lesson, shows a red progress bar, and ticks "Remember me" at login.
 // @match        https://evidenceunseen.com/*
 // @match        https://www.evidenceunseen.com/*
 // @grant        GM.getValue
 // @grant        GM.setValue
+// @inject-into  content
 // @run-at       document-end
 // @noframes
 // ==/UserScript==
