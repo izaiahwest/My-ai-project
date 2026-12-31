@@ -111,7 +111,7 @@
       if (!t) {
         // Listen first, so the jump to the saved spot is seen when it lands.
         for (const e of ['timeupdate', 'pause', 'seeked', 'ended']) send('addEventListener', e);
-        t = track(path + '#' + id, title(), s => send('setCurrentTime', s), frame);
+        t = track(path + '#' + id, title(), s => send('setCurrentTime', s), frame.parentElement); // the video's own box clips anything inside it
         trackers.add(t);
       }
       if (m.data && typeof m.data.seconds === 'number') t.time(m.data.seconds, m.data.duration);
